@@ -1,0 +1,48 @@
+Puntos Realizados por Isaac 
+- Configurar el repositorio con la rama
+- Creación de Modelos
+- Creación de codigo SQL 
+- 
+
+
+
+CREATE DATABASE IF NOT EXISTS ayuntamiento
+CHARACTER SET utf8mb4;
+
+USE ayuntamiento;
+
+CREATE TABLE Usuario (
+dni VARCHAR(15) PRIMARY KEY,
+nombre VARCHAR(100) NOT NULL,
+apellidos VARCHAR(150) NOT NULL,
+email VARCHAR(150) NOT NULL,
+contrasena_hash VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE Instancia (
+numero_registro INT AUTO_INCREMENT PRIMARY KEY,
+fecha_presentacion DATE NOT NULL,
+asunto VARCHAR(255) NOT NULL,
+contenido VARCHAR(255),
+dni_usuario VARCHAR(15) NOT NULL,
+FOREIGN KEY (dni_usuario) REFERENCES Usuario(dni)
+);
+
+CREATE TABLE Departamento (
+id INT PRIMARY KEY,
+nombre VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE Gestiona (
+id_departamento INT NOT NULL,
+numero_registro INT NOT NULL,
+estado ENUM('APROBADO', 'REVISANDO', 'PENDIENTE', 'CANCELADA')
+NOT NULL DEFAULT 'PENDIENTE',
+observacion VARCHAR(255),
+fecha_aprobacion DATE,
+PRIMARY KEY (id_departamento, numero_registro),
+FOREIGN KEY (id_departamento) REFERENCES Departamento(id),
+FOREIGN KEY (numero_registro) REFERENCES Instancia(numero_registro)
+);
+
+
