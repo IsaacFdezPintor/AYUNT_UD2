@@ -2,9 +2,13 @@ Puntos Realizados por Isaac
 - Configurar el repositorio con la rama
 - Creación de Modelos
 - Creación de codigo SQL 
-- 
+- Creación de la pantalla de bienvenida
 
-
+Puntos Realizados por Ana Belén:
+- Creación del boceto de las vistas.
+- Creación de la conexión de a la base de datos.
+- Añadir las dependencias al proyecto.
+- Creación de la pantalla de inicio de sesión.
 
 CREATE DATABASE IF NOT EXISTS ayuntamiento
 CHARACTER SET utf8mb4;

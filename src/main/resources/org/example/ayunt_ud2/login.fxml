@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane fx:id="pantalla" prefWidth="1000" prefHeight="640" stylesheets="@style.css" xmlns:fx="http://javafx.com/fxml/1"
+            xmlns="http://javafx.com/javafx/21" fx:controller="org.example.ayunt_ud2.controllers.LoginController">
+    <top>
+        <HBox fx:id="cabecera" alignment="CENTER_LEFT" spacing="20">
+            <padding>
+                <Insets top="16" right="28" bottom="16" left="28" />
+            </padding>
+            <Label fx:id="institucion" text="Ayuntamiento" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button styleClass="botonSecundario" text="Volver al inicio" onAction="#volverInicio" />
+        </HBox>
+    </top>
+    <center>
+        <GridPane hgap="16">
+            <padding><Insets top="16" right="24" bottom="24" left="24" /></padding>
+            <columnConstraints>
+                <ColumnConstraints percentWidth="55" />
+                <ColumnConstraints percentWidth="45" />
+            </columnConstraints>
+            <rowConstraints><RowConstraints percentHeight="100" /></rowConstraints>
+            <VBox fx:id="presentacion" alignment="CENTER_LEFT" spacing="18">
+                <padding><Insets top="24" right="30" bottom="24" left="30" /></padding>
+                <Region fx:id="detalle" minHeight="5" maxHeight="5" prefWidth="48" maxWidth="48" />
+                <Label fx:id="titulo" text="Tu Ayuntamiento, más cerca" wrapText="true" />
+                <Label fx:id="descripcion" maxWidth="460" text="Accede a tu cuenta para presentar instancias y consultar el estado de tus solicitudes." wrapText="true" />
+            </VBox>
+            <VBox fx:id="panelAcceso" alignment="CENTER" GridPane.columnIndex="1">
+                <padding><Insets top="24" right="26" bottom="24" left="26" /></padding>
+                <VBox maxWidth="380" spacing="14">
+                    <Label fx:id="tituloAcceso" text="Iniciar sesión" wrapText="true" />
+                    <Label fx:id="ayuda" text="Introduce tus datos de acceso." wrapText="true" />
+                    <VBox spacing="6">
+                        <Label styleClass="etiquetaCampo" text="Correo electrónico" labelFor="$correo" />
+                        <TextField fx:id="correo" styleClass="campoAcceso" promptText="nombre@ejemplo.es" onAction="#iniciarSesion" />
+                    </VBox>
+                    <VBox spacing="6">
+                        <Label styleClass="etiquetaCampo" text="Contraseña" labelFor="$contrasena" />
+                        <PasswordField fx:id="contrasena" styleClass="campoAcceso" promptText="Introduce tu contraseña" onAction="#iniciarSesion" />
+                    </VBox>
+                    <Button fx:id="sesion" text="Iniciar sesión" maxWidth="Infinity" defaultButton="true" onAction="#iniciarSesion" />
+                    <Label fx:id="mensaje" styleClass="mensajeAcceso" wrapText="true" visible="false" managed="false" />
+                </VBox>
+            </VBox>
+        </GridPane>
+    </center>
+</BorderPane>

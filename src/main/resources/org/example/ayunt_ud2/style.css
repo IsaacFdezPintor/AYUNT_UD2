@@ -87,3 +87,45 @@
 #sesion:focused, #registro:focused, #departamento:focused {
     -fx-border-color: #a36306;
 }
+
+.etiquetaCampo {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16365a;
+}
+
+.campoAcceso {
+    -fx-font-size: 16px;
+    -fx-padding: 11 12;
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 8;
+    -fx-border-color: #c4d6eb;
+    -fx-border-radius: 8;
+    -fx-border-width: 2;
+}
+
+.campoAcceso:focused {
+    -fx-border-color: #245caa;
+    -fx-background-color: white;
+}
+
+.botonSecundario {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 11 18;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-width: 2;
+    -fx-background-color: #eef5ff;
+    -fx-border-color: #c4d6eb;
+    -fx-text-fill: #16365a;
+    -fx-cursor: hand;
+}
+
+.botonSecundario:hover { -fx-background-color: #dceaff; }
+.botonSecundario:focused { -fx-border-color: #a36306; }
+
+.mensajeAcceso {
+    -fx-font-size: 14px;
+    -fx-text-fill: #9a3412;
+}
