@@ -1,0 +1,89 @@
+#pantalla {
+    -fx-background-color: #eaf0f6;
+    -fx-font-family: "System";
+}
+
+#cabecera {
+    -fx-background-color: white;
+    -fx-border-color: #d7e2ee;
+    -fx-border-width: 0 0 1 0;
+}
+
+#institucion {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16365a;
+}
+
+#presentacion {
+    -fx-background-color: linear-gradient(to bottom right, #16365a, #246584);
+    -fx-background-radius: 14;
+}
+
+#detalle {
+    -fx-background-color: #f0bf64;
+    -fx-background-radius: 2;
+}
+
+#titulo {
+    -fx-font-size: 48px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+#descripcion {
+    -fx-font-size: 19px;
+    -fx-text-fill: #e5f1fb;
+}
+
+#panelAcceso {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #d7e2ee;
+    -fx-border-radius: 14;
+}
+
+#tituloAcceso {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16365a;
+}
+
+#ayuda {
+    -fx-font-size: 17px;
+    -fx-text-fill: #475569;
+}
+
+#sesion, #registro, #departamento {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 11 18;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-width: 2;
+    -fx-cursor: hand;
+}
+
+#sesion {
+    -fx-background-color: #245caa;
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+}
+
+#sesion:hover {
+    -fx-background-color: #194a8c;
+}
+
+#registro, #departamento {
+    -fx-background-color: #eef5ff;
+    -fx-border-color: #c4d6eb;
+    -fx-text-fill: #16365a;
+}
+
+#registro:hover, #departamento:hover {
+    -fx-background-color: #dceaff;
+}
+
+#sesion:focused, #registro:focused, #departamento:focused {
+    -fx-border-color: #a36306;
+}
