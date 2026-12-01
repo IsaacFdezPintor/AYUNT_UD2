@@ -3,24 +3,24 @@ package org.example.ayunt_ud2.entity;
 import java.util.Objects;
 
 public class Usuario {
-    private String DNI;
+    private String dni;
     private String nombre;
     private String email;
     private String password;
 
-    public Usuario(String DNI, String nombre, String email, String password) {
-        this.DNI = DNI;
+    public Usuario(String dni, String nombre, String email, String password) {
+        this.dni = dni;
         this.nombre = nombre;
         this.email = email;
         this.password = password;
     }
 
     public String getDNI() {
-        return DNI;
+        return dni;
     }
 
     public void setDNI(String DNI) {
-        this.DNI = DNI;
+        this.dni = DNI;
     }
 
     public String getNombre() {
@@ -50,7 +50,7 @@ public class Usuario {
     @Override
     public String toString() {
         return "Usuario{" +
-                "DNI='" + DNI + '\'' +
+                "DNI='" + dni + '\'' +
                 ", nombre='" + nombre + '\'' +
                 ", email='" + email + '\'' +
                 ", password='" + password + '\'' +
@@ -61,11 +61,11 @@ public class Usuario {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Usuario usuario = (Usuario) o;
-        return Objects.equals(DNI, usuario.DNI) && Objects.equals(email, usuario.email);
+        return Objects.equals(dni, usuario.dni) && Objects.equals(email, usuario.email);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(DNI, email);
+        return Objects.hash(dni, email);
     }
 }

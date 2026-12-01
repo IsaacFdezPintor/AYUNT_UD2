@@ -2,13 +2,14 @@ Puntos Realizados por Isaac
 - Configurar el repositorio con la rama
 - Creación de Modelos
 - Creación de codigo SQL 
-- Creación de la pantalla de bienvenida
+- Creación de la pantalla de bienvenida y controlador InicioController
 
 Puntos Realizados por Ana Belén:
 - Creación del boceto de las vistas.
 - Creación de la conexión de a la base de datos.
 - Añadir las dependencias al proyecto.
 - Creación de la pantalla de inicio de sesión.
+- Controlador de la pnatalla de inicio y metodo GetAll();
 
 CREATE DATABASE IF NOT EXISTS ayuntamiento
 CHARACTER SET utf8mb4;
@@ -18,8 +19,7 @@ USE ayuntamiento;
 CREATE TABLE Usuario (
 dni VARCHAR(15) PRIMARY KEY,
 nombre VARCHAR(100) NOT NULL,
-apellidos VARCHAR(150) NOT NULL,
-email VARCHAR(150) NOT NULL,
+email VARCHAR(150) NOT NULL UNIQUE,
 contrasena_hash VARCHAR(255) NOT NULL
 );
 
