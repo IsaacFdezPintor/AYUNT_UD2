@@ -27,13 +27,13 @@ public class InicioController {
 
     @FXML
     private void volverInicio(ActionEvent evento) throws IOException {
-        abrirVista(evento, "inicio.fxml");
+        abrirVista(evento, "hello-view.fxml");
     }
 
     private void abrirVista(ActionEvent evento, String archivo) throws IOException {
         Node boton = (Node) evento.getSource();
         Parent vista = FXMLLoader.load(
-                InicioController.class.getResource("/es/ayuntamiento/" + archivo)
+                InicioController.class.getResource("/org/example/ayunt_ud2/" + archivo)
         );
 
         boton.getScene().setRoot(vista);
