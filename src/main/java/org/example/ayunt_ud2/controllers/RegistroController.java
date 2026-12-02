@@ -2,6 +2,8 @@ package org.example.ayunt_ud2.controllers;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -42,7 +44,12 @@ public class RegistroController {
             return;
         }
 
-        mostrarMensaje("Usuario registrado correctamente.");
+        try {
+            abrirPrincipal(usuarioNuevo);
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.out.println("El usuario se registró, pero no se pudo abrir su área personal.");
+        }
     }
 
     @FXML
@@ -114,5 +121,14 @@ public class RegistroController {
         mensaje.setText(texto);
         mensaje.setManaged(true);
         mensaje.setVisible(true);
+    }
+
+    private void abrirPrincipal(Usuario usuario) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/ayunt_ud2/principalUsuario.fxml"));
+        Parent vista = loader.load();
+        PrincipalUsuarioController controller = loader.getController();
+        controller.mostrarUsuario(usuario);
+        contrasena.clear();
+        correo.getScene().setRoot(vista);
     }
 }
