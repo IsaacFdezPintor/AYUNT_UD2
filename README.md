@@ -12,6 +12,8 @@ Puntos Realizados por Ana Belén:
 - Añadir las dependencias al proyecto.
 - Creación de la pantalla de inicio de sesión.
 - Controlador de la pnatalla de inicio y metodo GetAll();
+- Creación de la pantalla de registro e inicio de sesión para departamentos.
+- Creación del controlador de la pantalla de registro e inicio de sesión para departamentos.
 
 CREATE DATABASE IF NOT EXISTS ayuntamiento
 CHARACTER SET utf8mb4;
