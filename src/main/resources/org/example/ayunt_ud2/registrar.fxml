@@ -61,7 +61,7 @@
                         <PasswordField fx:id="contrasena" styleClass="campoAcceso" promptText="Crea una contraseña" />
                     </VBox>
 
-                    <Button fx:id="sesion" text="Registrarse" maxWidth="Infinity" defaultButton="true"  />
+                    <Button fx:id="sesion" text="Registrarse" maxWidth="Infinity" defaultButton="true" onAction="#registrarse" />
 
                     <HBox alignment="CENTER" spacing="8">
                         <Label styleClass="etiquetaCampo" text="¿Ya tienes cuenta?" />

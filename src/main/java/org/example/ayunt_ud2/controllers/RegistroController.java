@@ -5,9 +5,13 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import org.example.ayunt_ud2.DAO.UsuarioDAO;
+import org.example.ayunt_ud2.entity.Usuario;
 import org.example.ayunt_ud2.utils.utils;
 
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.List;
 
 public class RegistroController {
     @FXML private TextField dni;
@@ -15,20 +19,29 @@ public class RegistroController {
     @FXML private TextField correo;
     @FXML private PasswordField contrasena;
     @FXML private Label mensaje;
+    UsuarioDAO usuarioDAO = new UsuarioDAO();
+
 
     @FXML
-    private void registrarse() {
+    private void registrarse() throws SQLException {
         String dniIntroducido = dni.getText().trim();
         String nombreIntroducido = nombre.getText().trim();
         String emailIntroducido = correo.getText().trim();
         String passwordIntroducida = contrasena.getText();
 
-        if (!validarFormulario(dniIntroducido, nombreIntroducido, emailIntroducido, passwordIntroducida)) {
+        if (!validarFormulario( dniIntroducido, nombreIntroducido, emailIntroducido, passwordIntroducida)) {
             return;
         }
 
-        // Si pasa todas las validaciones, aquí continúas con el registro en BD
-        System.out.println("Datos válidos. Registrando usuario: " + nombreIntroducido);
+        Usuario usuarioNuevo = new Usuario(dniIntroducido, nombreIntroducido, emailIntroducido, passwordIntroducida
+        );
+
+        if (!usuarioDAO.save(usuarioNuevo)) {
+            mostrarMensaje("No se pudo completar el registro.");
+            return;
+        }
+
+        mostrarMensaje("Usuario registrado correctamente.");
     }
 
     @FXML
@@ -41,7 +54,7 @@ public class RegistroController {
         utils.abrirVista(evento, "inicioSesion.fxml");
     }
 
-    private boolean validarFormulario(String dniTexto, String nombreTexto, String emailTexto, String passwordTexto) {
+    private boolean validarFormulario(String dniTexto, String nombreTexto, String emailTexto, String passwordTexto) throws SQLException {
         if (dniTexto.isBlank()) {
             mostrarMensaje("Introduce tu DNI.");
             dni.requestFocus();
@@ -52,6 +65,16 @@ public class RegistroController {
             mostrarMensaje("Introduce un DNI válido.");
             dni.requestFocus();
             return false;
+        }
+
+        List<Usuario> usuarios = usuarioDAO.getAll();
+
+        for (Usuario usuario : usuarios) {
+            if (dniTexto.equalsIgnoreCase(usuario.getDNI())) {
+                mostrarMensaje("Ya existe un usuario con ese DNI.");
+                dni.requestFocus();
+                return false;
+            }
         }
 
         if (nombreTexto.isBlank()) {

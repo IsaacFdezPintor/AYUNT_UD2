@@ -10,13 +10,17 @@ public class DaoUsuarioTest {
 
     public static void main(String[] args) {
         UsuarioDAO usuarioDAO = new UsuarioDAO();
+        Usuario nuevoUsuario = new Usuario("3102","Isaac","Isaac@","1");
 
         try {
-            List<Usuario> usuarios = usuarioDAO.getAll();
-
-            for (Usuario usuario : usuarios) {
-                System.out.println(usuario);
+            //List<Usuario> usuarios = usuarioDAO.getAll();
+            if (usuarioDAO.save(nuevoUsuario)){
+                System.out.println("Hola Me he registrado");
             }
+
+           /* for (Usuario usuario : usuarios) {
+                System.out.println(usuario);
+            }*/
         } catch (SQLException e) {
             System.out.println("Error al obtener los usuarios: " + e.getMessage());
         }

@@ -11,6 +11,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import org.example.ayunt_ud2.DAO.UsuarioDAO;
 import org.example.ayunt_ud2.entity.Usuario;
+import org.example.ayunt_ud2.utils.ContrasenaHash;
 import org.example.ayunt_ud2.utils.utils;
 
 public class InicioSesionController {
@@ -18,37 +19,23 @@ public class InicioSesionController {
     @FXML private PasswordField contrasena;
     @FXML private Label mensaje;
     UsuarioDAO usuarioDAO = new UsuarioDAO();
+    ContrasenaHash PasswordUtil;
 
     @FXML
     private void iniciarSesion() {
         String emailIntroducido = correo.getText().trim();
         String passwordIntroducida = contrasena.getText();
-
-        if (emailIntroducido.isBlank()) {
-            mostrarMensaje("Introduce tu correo electrónico.");
-            correo.requestFocus();
+        if (!verificarFormulario(emailIntroducido,passwordIntroducida)){
             return;
         }
-
-        if (!emailIntroducido.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
-            mostrarMensaje("Introduce un correo electrónico válido.");
-            correo.requestFocus();
-            return;
-        }
-
-        if (passwordIntroducida.isEmpty()) {
-            mostrarMensaje("Introduce tu contraseña.");
-            contrasena.requestFocus();
-            return;
-        }
-
         try {
             List<Usuario> usuarios = usuarioDAO.getAll();
 
             for (Usuario usuario : usuarios) {
                 boolean emailCoincide = emailIntroducido.equalsIgnoreCase(usuario.getEmail());
 
-                boolean passwordCoincide = passwordIntroducida.equals(usuario.getPassword());
+
+                boolean passwordCoincide = PasswordUtil.verificar(passwordIntroducida, usuario.getPassword());
 
                 if (emailCoincide && passwordCoincide) {
                     mostrarMensaje("Has iniciado sesión.");
@@ -63,6 +50,26 @@ public class InicioSesionController {
         }
     }
 
+    private boolean  verificarFormulario (String emailTexto, String passwordTexto){
+        if (emailTexto.isBlank()) {
+            mostrarMensaje("Introduce tu correo electrónico.");
+            correo.requestFocus();
+            return false;
+        }
+
+        if (!emailTexto.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            mostrarMensaje("Introduce un correo electrónico válido.");
+            correo.requestFocus();
+            return false;
+        }
+
+        if (passwordTexto.isEmpty()) {
+            mostrarMensaje("Introduce tu contraseña.");
+            contrasena.requestFocus();
+            return false;
+        }
+        return true;
+    }
     private void mostrarMensaje(String texto) {
         mensaje.setText(texto);
         mensaje.setManaged(true);

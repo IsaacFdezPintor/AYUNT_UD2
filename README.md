@@ -3,6 +3,8 @@ Puntos Realizados por Isaac
 - Creación de Modelos
 - Creación de codigo SQL 
 - Creación de la pantalla de bienvenida y controlador InicioController
+- Creación de pantalla de registro y su controlador  y metodo save()
+- Hasehar
 
 Puntos Realizados por Ana Belén:
 - Creación del boceto de las vistas.
@@ -17,7 +19,7 @@ CHARACTER SET utf8mb4;
 USE ayuntamiento;
 
 CREATE TABLE Usuario (
-dni VARCHAR(15) PRIMARY KEY,
+dni VARCHAR(100) PRIMARY KEY,
 nombre VARCHAR(100) NOT NULL,
 email VARCHAR(150) NOT NULL UNIQUE,
 contrasena_hash VARCHAR(255) NOT NULL
@@ -33,8 +35,9 @@ FOREIGN KEY (dni_usuario) REFERENCES Usuario(dni)
 );
 
 CREATE TABLE Departamento (
-id INT PRIMARY KEY,
-nombre VARCHAR(100) NOT NULL
+id INT AUTO_INCREMENT PRIMARY KEY,
+nombre VARCHAR(100) NOT NULL UNIQUE,
+contrasena_hash VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE Gestiona (

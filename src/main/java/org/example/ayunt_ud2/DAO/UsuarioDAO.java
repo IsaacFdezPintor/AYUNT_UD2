@@ -2,6 +2,7 @@ package org.example.ayunt_ud2.DAO;
 
 import org.example.ayunt_ud2.connection.ConnectionBD;
 import org.example.ayunt_ud2.entity.Usuario;
+import org.example.ayunt_ud2.utils.ContrasenaHash;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -13,6 +14,8 @@ import java.util.List;
 public class UsuarioDAO {
 
     private static final String SQL_GET_ALL = "SELECT * FROM Usuario";
+    private static final String SQL_INSERT = "INSERT INTO Usuario (dni, nombre, email, contrasena_hash) VALUES (?, ?, ?, ?)";
+    private ContrasenaHash PasswordUtil;
 
     public List<Usuario> getAll() throws SQLException {
         List<Usuario> resultado = new ArrayList<>();
@@ -38,5 +41,21 @@ public class UsuarioDAO {
         }
 
         return resultado;
+    }
+    public boolean save(Usuario u) throws SQLException {
+        Connection conn = ConnectionBD.getConnection();
+
+        if (conn == null) {
+            return false;
+        }
+
+        try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT)) {
+            ps.setString(1, u.getDNI());
+            ps.setString(2, u.getNombre());
+            ps.setString(3, u.getEmail());
+            ps.setString(4, PasswordUtil.hash(u.getPassword()));
+            
+            return ps.executeUpdate() == 1;
+        }
     }
 }
