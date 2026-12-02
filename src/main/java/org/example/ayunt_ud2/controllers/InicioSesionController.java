@@ -6,11 +6,13 @@ import java.util.List;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import org.example.ayunt_ud2.DAO.UsuarioDAO;
-import org.example.ayunt_ud2.entity.Usuario;
+import org.example.ayunt_ud2.model.DAO.UsuarioDAO;
+import org.example.ayunt_ud2.model.entity.Usuario;
 import org.example.ayunt_ud2.utils.ContrasenaHash;
 import org.example.ayunt_ud2.utils.utils;
 
@@ -19,7 +21,6 @@ public class InicioSesionController {
     @FXML private PasswordField contrasena;
     @FXML private Label mensaje;
     UsuarioDAO usuarioDAO = new UsuarioDAO();
-    ContrasenaHash PasswordUtil;
 
     @FXML
     private void iniciarSesion() {
@@ -35,19 +36,32 @@ public class InicioSesionController {
                 boolean emailCoincide = emailIntroducido.equalsIgnoreCase(usuario.getEmail());
 
 
-                boolean passwordCoincide = PasswordUtil.verificar(passwordIntroducida, usuario.getPassword());
+                boolean passwordCoincide = emailCoincide
+                        && ContrasenaHash.verificar(passwordIntroducida, usuario.getPassword());
 
                 if (emailCoincide && passwordCoincide) {
-                    mostrarMensaje("Has iniciado sesión.");
+                    abrirPrincipal(usuario);
                     return;
                 }
             }
             mostrarMensaje("Correo o contraseña incorrectos.");
 
+        } catch (IOException e) {
+            e.printStackTrace();
+            mostrarMensaje("No se pudo abrir tu área personal. Inténtalo de nuevo.");
         } catch (SQLException e) {
             e.printStackTrace();
             mostrarMensaje("No se pudo conectar con el servidor. Inténtalo más tarde.");
         }
+    }
+
+    private void abrirPrincipal(Usuario usuario) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/ayunt_ud2/principalUsuario.fxml"));
+        Parent vista = loader.load();
+        PrincipalUsuarioController controller = loader.getController();
+        controller.mostrarUsuario(usuario);
+        contrasena.clear();
+        correo.getScene().setRoot(vista);
     }
 
     private boolean  verificarFormulario (String emailTexto, String passwordTexto){

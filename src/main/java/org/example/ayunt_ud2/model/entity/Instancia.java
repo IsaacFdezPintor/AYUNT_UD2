@@ -1,4 +1,4 @@
-package org.example.ayunt_ud2.entity;
+package org.example.ayunt_ud2.model.entity;
 
 import java.util.Date;
 import java.util.Objects;

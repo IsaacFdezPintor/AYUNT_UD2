@@ -129,3 +129,70 @@
     -fx-font-size: 14px;
     -fx-text-fill: #9a3412;
 }
+
+.textoBienvenida {
+    -fx-font-size: 19px;
+    -fx-text-fill: #e5f1fb;
+}
+
+.tarjetaUsuario {
+    -fx-padding: 20 24;
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #d7e2ee;
+    -fx-border-radius: 14;
+}
+
+.tituloTarjeta {
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16365a;
+}
+
+.textoTarjeta {
+    -fx-font-size: 16px;
+    -fx-text-fill: #475569;
+}
+
+.menuUsuario {
+    -fx-padding: 28 18;
+    -fx-background-color: linear-gradient(to bottom right, #16365a, #246584);
+}
+
+.tituloMenu {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.saludoMenu {
+    -fx-font-size: 16px;
+    -fx-text-fill: #e5f1fb;
+}
+
+.opcionMenu {
+    -fx-alignment: center-left;
+    -fx-padding: 13 14;
+    -fx-font-size: 16px;
+    -fx-text-fill: white;
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-border-radius: 8;
+    -fx-cursor: hand;
+}
+
+.opcionMenu:hover { -fx-background-color: #32617e; }
+.opcionMenu.opcionActiva {
+    -fx-background-color: #eef5ff;
+    -fx-text-fill: #16365a;
+    -fx-font-weight: bold;
+}
+.opcionMenu:focused { -fx-border-color: #f0bf64; }
+
+.tituloSeccion {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #16365a;
+}
