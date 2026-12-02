@@ -14,6 +14,9 @@ Puntos Realizados por Ana Belén:
 - Controlador de la pnatalla de inicio y metodo GetAll();
 - Creación de la pantalla de registro e inicio de sesión para departamentos.
 - Creación del controlador de la pantalla de registro e inicio de sesión para departamentos.
+- Creación de la pantalla principal del usuario y su controlador.
+- Reorganización de la estructura del proyecto.
+- Creación del formulario de creación de instancias.
 
 CREATE DATABASE IF NOT EXISTS ayuntamiento
 CHARACTER SET utf8mb4;

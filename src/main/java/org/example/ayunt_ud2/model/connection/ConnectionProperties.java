@@ -1,4 +1,4 @@
-package org.example.ayunt_ud2.connection;
+package org.example.ayunt_ud2.model.connection;
 
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;

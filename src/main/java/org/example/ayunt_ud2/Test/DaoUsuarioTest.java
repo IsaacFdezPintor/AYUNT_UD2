@@ -1,10 +1,9 @@
 package org.example.ayunt_ud2.Test;
 
-import org.example.ayunt_ud2.DAO.UsuarioDAO;
-import org.example.ayunt_ud2.entity.Usuario;
+import org.example.ayunt_ud2.model.DAO.UsuarioDAO;
+import org.example.ayunt_ud2.model.entity.Usuario;
 
 import java.sql.SQLException;
-import java.util.List;
 
 public class DaoUsuarioTest {
 

@@ -1,7 +1,7 @@
-package org.example.ayunt_ud2.DAO;
+package org.example.ayunt_ud2.model.DAO;
 
-import org.example.ayunt_ud2.connection.ConnectionBD;
-import org.example.ayunt_ud2.entity.Usuario;
+import org.example.ayunt_ud2.model.connection.ConnectionBD;
+import org.example.ayunt_ud2.model.entity.Usuario;
 import org.example.ayunt_ud2.utils.ContrasenaHash;
 
 import java.sql.Connection;
