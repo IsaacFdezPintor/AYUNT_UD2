@@ -34,10 +34,7 @@ public class InicioSesionController {
 
             for (Usuario usuario : usuarios) {
                 boolean emailCoincide = emailIntroducido.equalsIgnoreCase(usuario.getEmail());
-
-
-                boolean passwordCoincide = emailCoincide
-                        && ContrasenaHash.verificar(passwordIntroducida, usuario.getPassword());
+                boolean passwordCoincide = emailCoincide && ContrasenaHash.verificar(passwordIntroducida, usuario.getPassword());
 
                 if (emailCoincide && passwordCoincide) {
                     abrirPrincipal(usuario);
@@ -84,6 +81,7 @@ public class InicioSesionController {
         }
         return true;
     }
+
     private void mostrarMensaje(String texto) {
         mensaje.setText(texto);
         mensaje.setManaged(true);

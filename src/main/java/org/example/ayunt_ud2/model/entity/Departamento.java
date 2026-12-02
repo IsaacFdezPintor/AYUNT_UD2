@@ -3,19 +3,22 @@ package org.example.ayunt_ud2.model.entity;
 import java.util.Objects;
 
 public class Departamento {
-    private String id;
+    private int id;
     private String nombre;
+    private String contrasena;
 
-    public Departamento(String id, String nombre) {
-        this.id = id;
+    public Departamento(int id ,String nombre , String contrasena) {
+        this.id=id;
         this.nombre = nombre;
+        this.contrasena = contrasena;
+
     }
 
-    public String getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(int id) {
         this.id = id;
     }
 
@@ -25,6 +28,14 @@ public class Departamento {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public String getContrasena() {
+        return contrasena;
+    }
+
+    public void setContrasena(String contrasena) {
+        this.contrasena = contrasena;
     }
 
     @Override

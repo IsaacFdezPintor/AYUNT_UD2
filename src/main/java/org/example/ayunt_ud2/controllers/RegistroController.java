@@ -28,8 +28,9 @@ public class RegistroController {
         String nombreIntroducido = nombre.getText().trim();
         String emailIntroducido = correo.getText().trim();
         String passwordIntroducida = contrasena.getText();
+        List<Usuario> usuarios = usuarioDAO.getAll();
 
-        if (!validarFormulario( dniIntroducido, nombreIntroducido, emailIntroducido, passwordIntroducida)) {
+        if (!validarFormulario( dniIntroducido, nombreIntroducido, emailIntroducido, passwordIntroducida , usuarios)) {
             return;
         }
 
@@ -54,7 +55,7 @@ public class RegistroController {
         utils.abrirVista(evento, "inicioSesion.fxml");
     }
 
-    private boolean validarFormulario(String dniTexto, String nombreTexto, String emailTexto, String passwordTexto) throws SQLException {
+    private boolean validarFormulario(String dniTexto, String nombreTexto, String emailTexto, String passwordTexto , List<Usuario> usuarios) throws SQLException {
         if (dniTexto.isBlank()) {
             mostrarMensaje("Introduce tu DNI.");
             dni.requestFocus();
@@ -67,7 +68,6 @@ public class RegistroController {
             return false;
         }
 
-        List<Usuario> usuarios = usuarioDAO.getAll();
 
         for (Usuario usuario : usuarios) {
             if (dniTexto.equalsIgnoreCase(usuario.getDNI())) {

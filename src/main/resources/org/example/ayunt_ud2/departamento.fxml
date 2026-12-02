@@ -49,7 +49,7 @@
                     </VBox>
                     <VBox spacing="6">
                         <Label styleClass="etiquetaCampo" text="Contraseña" />
-                        <PasswordField fx:id="contrasena" onAction="#enviarFormulario" promptText="Introduce tu contraseña" styleClass="campoAcceso" />
+                        <PasswordField fx:id="contrasena" promptText="Introduce tu contraseña" styleClass="campoAcceso" />
                     </VBox>
                     <Button fx:id="sesion" defaultButton="true" maxWidth="Infinity" onAction="#enviarFormulario" text="Iniciar sesión" />
                <HBox alignment="CENTER">
