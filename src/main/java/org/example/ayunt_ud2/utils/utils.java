@@ -5,6 +5,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import org.example.ayunt_ud2.controllers.InicioController;
+import javafx.scene.control.Label;
+
 
 import java.io.IOException;
 
@@ -17,5 +19,12 @@ public class utils {
         );
 
         boton.getScene().setRoot(vista);
+    }
+
+    // Escribe el mensaje y lo muestra en la etiqueta del FXML.
+    public static void mostrarMensaje(Label etiqueta, String texto) {
+        etiqueta.setText(texto);
+        etiqueta.setManaged(true);
+        etiqueta.setVisible(true);
     }
 }

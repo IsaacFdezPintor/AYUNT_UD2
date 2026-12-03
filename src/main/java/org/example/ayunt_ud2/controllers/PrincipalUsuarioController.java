@@ -5,85 +5,73 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
-
+import javafx.util.StringConverter;
 import org.example.ayunt_ud2.model.DAO.DepartamentoDAO;
 import org.example.ayunt_ud2.model.DAO.GestionaDAO;
 import org.example.ayunt_ud2.model.DAO.InstanciaDAO;
+import org.example.ayunt_ud2.model.DAO.UsuarioDAO;
 import org.example.ayunt_ud2.model.entity.Departamento;
-import org.example.ayunt_ud2.model.entity.Gestiona;
 import org.example.ayunt_ud2.model.entity.Instancia;
 import org.example.ayunt_ud2.model.entity.Usuario;
 import org.example.ayunt_ud2.utils.utils;
 
+// Controlador de la pantalla principal del usuario ciudadano.
 public class PrincipalUsuarioController {
 
+    // Campos Usados
     @FXML private Label saludo;
-    @FXML private Label nombreUsuario;
-    @FXML private Label correoUsuario;
+    @FXML private TextField campoNombrePerfil;
+    @FXML private TextField campoCorreoPerfil;
     @FXML private Label dniUsuario;
     @FXML private Label tituloSeccion;
     @FXML private Label descripcionSeccion;
     @FXML private Label mensajeInstancia;
+    @FXML private Label mensajePerfil;
 
+    // Paneles que se muestran al elegir una sección del menú.
     @FXML private VBox panelNueva;
     @FXML private VBox panelInstancias;
     @FXML private VBox panelPerfil;
+
+    // Contenedor de las casillas de departamentos.
     @FXML private VBox departamentosContainer;
 
+    // Botones del menú.
     @FXML private Button botonNueva;
     @FXML private Button botonInstancias;
     @FXML private Button botonPerfil;
 
+    // Campos del formulario para crear una instancia.
     @FXML private TextField asunto;
     @FXML private TextArea contenido;
 
-    @FXML private TableView<Gestiona> tablaInstancias;
-    @FXML private TableColumn<Gestiona, String> columnaAsunto;
-    @FXML private TableColumn<Gestiona, String> columnaEstado;
-    @FXML private TableColumn<Gestiona, String> columnaDepartamento;
+    // Tabla de instancias y sus columnas.
+    @FXML private TableView<Instancia> tablaInstancias;
+    @FXML private TableColumn<Instancia, Integer> columnaNumeroRegistro;
+    @FXML private TableColumn<Instancia, LocalDate> columnaFecha;
+    @FXML private TableColumn<Instancia, String> columnaAsunto;
 
+    // Desplegable que filtra las instancias por un departamento.
+    @FXML private ComboBox<Departamento> filtroDepartamento;
+
+    // Usuario recibido desde la pantalla de inicio de sesión.
     private Usuario usuarioActual;
 
+    // Método que JavaFX ejecuta al cargar el FXML.
     @FXML
     private void initialize() throws SQLException {
         configurarTabla();
         cargarDepartamentos();
         abrirInstancias();
     }
-
-    private void configurarTabla() {
-        columnaAsunto.setCellValueFactory(fila ->
-                new ReadOnlyStringWrapper(
-                        fila.getValue().getInstancia().getAsunto()
-                )
-        );
-
-        columnaEstado.setCellValueFactory(fila ->
-                new ReadOnlyStringWrapper(
-                        fila.getValue().getEstado()
-                )
-        );
-
-        columnaDepartamento.setCellValueFactory(fila ->
-                new ReadOnlyStringWrapper(
-                        fila.getValue().getDepartamento().getNombre()
-                )
-        );
-    }
-
+    // Recibe y guarda el usuario que ha iniciado sesión.
     public void mostrarUsuario(Usuario usuario) {
         if (usuario == null) {
             return;
@@ -91,66 +79,133 @@ public class PrincipalUsuarioController {
 
         usuarioActual = usuario;
 
+        // Rellena el saludo y los datos del perfil.
         saludo.setText("Bienvenido, " + usuario.getNombre());
-        nombreUsuario.setText(usuario.getNombre());
-        correoUsuario.setText(usuario.getEmail());
+        campoNombrePerfil.setText(usuario.getNombre());
+        campoCorreoPerfil.setText(usuario.getEmail());
         dniUsuario.setText(usuario.getDNI());
 
+        // Carga las instancias de este usuario.
         cargarInstanciasUsuario();
     }
 
-    private void cargarDepartamentos() throws SQLException {
-        DepartamentoDAO departamentoDAO = new DepartamentoDAO();
-        List<Departamento> departamentos = departamentoDAO.getAll();
+    // Muestra un panel y actualiza el título y la descripción de la sección.
+    private void mostrarSeccion(VBox panelActivo, Button botonActivo, String titulo, String descripcion) {
+        VBox[] paneles = {panelNueva, panelInstancias, panelPerfil};
 
-        departamentosContainer.getChildren().clear();
-
-        for (Departamento departamento : departamentos) {
-            CheckBox casilla = new CheckBox(departamento.getNombre());
-            casilla.setUserData(departamento);
-            departamentosContainer.getChildren().add(casilla);
+        // Hace visible únicamente el panel elegido.
+        for (VBox panel : paneles) {
+            boolean activo = panel == panelActivo;
+            panel.setVisible(activo);
+            panel.setManaged(activo);
         }
+
+        Button[] botones = {
+                botonNueva,
+                botonInstancias,
+                botonPerfil
+        };
+
+        // Quita el estilo activo de todos los botones.
+        for (Button boton : botones) {
+            boton.getStyleClass().remove("opcionActiva");
+        }
+
+        // Marca como activo el botón de la sección actual.
+        botonActivo.getStyleClass().add("opcionActiva");
+
+        tituloSeccion.setText(titulo);
+        descripcionSeccion.setText(descripcion);
     }
 
+    // Indica qué propiedad del objeto Instancia muestra cada columna.
+    private void configurarTabla() {
+        // Para cada instancia de la tabla, toma su número de registro y lo muestra en la columnaNumeroRegistro.
+        columnaNumeroRegistro.setCellValueFactory(fila ->
+                new ReadOnlyObjectWrapper<>(
+                        fila.getValue().getNumero_registro()
+                )
+        );
+
+        // Para cada instancia de la tabla, toma su fecha y lo muestra en la columnafecha.
+        columnaFecha.setCellValueFactory(fila ->
+                new ReadOnlyObjectWrapper<>(
+                        fila.getValue().getF_Presentada()
+                )
+        );
+
+        // Para cada instancia, toma su asunto y lo muestra en la columnaAsunto.
+        columnaAsunto.setCellValueFactory(fila ->
+                new ReadOnlyStringWrapper(
+                        fila.getValue().getAsunto()
+                )
+        );
+    }
+
+    // Devuelve una lista con los departamentos cuyas casillas están marcadas.
     private List<Departamento> obtenerDepartamentosSeleccionados() {
         List<Departamento> seleccionados = new ArrayList<>();
 
         for (Node nodo : departamentosContainer.getChildren()) {
-            if (nodo instanceof CheckBox) {
-                CheckBox casilla = (CheckBox) nodo;
-
-                if (casilla.isSelected()) {
-                    seleccionados.add((Departamento) casilla.getUserData());
-                }
+            if (nodo instanceof CheckBox casilla && casilla.isSelected()) {
+                seleccionados.add((Departamento) casilla.getUserData());
             }
         }
 
         return seleccionados;
     }
 
+    // Carga las instancias del usuario, aplicando el filtro si se ha elegido uno.
     private void cargarInstanciasUsuario() {
         if (usuarioActual == null) {
             return;
         }
 
         try {
-            GestionaDAO gestionaDAO = new GestionaDAO();
+            InstanciaDAO instanciaDAO = new InstanciaDAO();
+            Departamento seleccionado = filtroDepartamento.getValue();
 
-            List<Gestiona> filas =
-                    gestionaDAO.getPorDniUsuario(usuarioActual.getDNI());
+            List<Instancia> instancias;
 
-            tablaInstancias.getItems().setAll(filas);
+            if (seleccionado == null) {
+                // Sin departamento seleccionado, muestra todas las instancias.
+                instancias = instanciaDAO.getPorDniUsuario(
+                        usuarioActual.getDNI()
+                );
+            } else {
+                // Con departamento seleccionado, muestra solo las relacionadas.
+                instancias = instanciaDAO.getPorDniUsuarioYDepartamento(
+                        usuarioActual.getDNI(),
+                        seleccionado.getId()
+                );
+            }
+
+            tablaInstancias.getItems().setAll(instancias);
 
         } catch (SQLException e) {
             e.printStackTrace();
-            mostrarMensajeInstancia("No se pudieron cargar tus solicitudes.");
+            utils.mostrarMensaje(
+                    mensajeInstancia,
+                    "No se pudieron cargar tus instancias."
+            );
         }
     }
 
+    // Quita el filtro y vuelve a mostrar todas las instancias del usuario.
+    @FXML
+    private void mostrarTodasInstancias() {
+        filtroDepartamento.getSelectionModel().clearSelection();
+        cargarInstanciasUsuario();
+    }
+
+    // Valida los datos y guarda una instancia dirigida a los departamentos marcados.
     @FXML
     private void crearInstancia() {
         if (usuarioActual == null) {
-            mostrarMensajeInstancia("No se ha identificado al usuario.");
+            utils.mostrarMensaje(
+                    mensajeInstancia,
+                    "No se ha identificado al usuario."
+            );
             return;
         }
 
@@ -172,6 +227,7 @@ public class PrincipalUsuarioController {
                 return;
             }
 
+            // Construye la instancia asociándola al usuario conectado.
             Instancia instanciaNueva = new Instancia(
                     LocalDate.now(),
                     asuntoIntroducido,
@@ -179,67 +235,86 @@ public class PrincipalUsuarioController {
                     usuarioActual
             );
 
-            /*
-             * save debe guardar la instancia y recuperar su numero_registro.
-             * Después, GestionaDAO debe asociar ese número con cada
-             * departamento seleccionado.
-             */
+            // Guarda primero la instancia en la tabla Instancia.
             if (!instanciaDAO.save(instanciaNueva)) {
-                mostrarMensajeInstancia("No se pudo guardar la instancia.");
+                utils.mostrarMensaje(
+                        mensajeInstancia,
+                        "No se pudo guardar la instancia."
+                );
                 return;
             }
 
+            // Después guarda las asociaciones con los departamentos en Gestiona.
             GestionaDAO gestionaDAO = new GestionaDAO();
 
-            boolean asignacionesGuardadas = gestionaDAO.asignarDepartamentos(aNueva.getN_Registro(), departamentosSeleccionados);
+            boolean asignacionesGuardadas =
+                    gestionaDAO.asignarDepartamentos(
+                            instanciaNueva.getNumero_registro(),
+                            departamentosSeleccionados
+                    );
 
             if (!asignacionesGuardadas) {
-                mostrarMensajeInstancia(
+                utils.mostrarMensaje(
+                        mensajeInstancia,
                         "La instancia se guardó, pero no se pudieron asignar los departamentos."
                 );
                 return;
             }
 
-            mostrarMensajeInstancia("Instancia registrada correctamente.");
+            utils.mostrarMensaje(
+                    mensajeInstancia,
+                    "Instancia registrada correctamente."
+            );
+
             asunto.clear();
             contenido.clear();
             limpiarDepartamentosSeleccionados();
-            cargarInstanciasUsuario();
+
+            // Abre la sección de instancias y actualiza la tabla.
             abrirInstancias();
 
         } catch (SQLException e) {
             e.printStackTrace();
-            mostrarMensajeInstancia("Error al guardar o cargar los datos.");
+            utils.mostrarMensaje(
+                    mensajeInstancia,
+                    "Error al guardar o cargar los datos."
+            );
         }
     }
 
-    private boolean validarFormulario(
-            String asuntoTexto,
-            String contenidoTexto,
-            List<Instancia> instancias,
-            List<Departamento> departamentos
-    ) {
+    // Comprueba que los campos obligatorios estén completos y que no se repita el asunto.
+    private boolean validarFormulario(String asuntoTexto, String contenidoTexto, List<Instancia> instancias, List<Departamento> departamentos) {
         if (asuntoTexto.isBlank()) {
-            mostrarMensajeInstancia("Escribe el asunto de la solicitud.");
+            utils.mostrarMensaje(
+                    mensajeInstancia,
+                    "Escribe el asunto de la solicitud."
+            );
             asunto.requestFocus();
             return false;
         }
 
         if (contenidoTexto.isBlank()) {
-            mostrarMensajeInstancia("Describe el contenido de tu solicitud.");
+            utils.mostrarMensaje(
+                    mensajeInstancia,
+                    "Describe el contenido de tu solicitud."
+            );
             contenido.requestFocus();
             return false;
         }
 
         if (departamentos.isEmpty()) {
-            mostrarMensajeInstancia("Selecciona al menos un departamento.");
+            utils.mostrarMensaje(
+                    mensajeInstancia,
+                    "Selecciona al menos un departamento."
+            );
             departamentosContainer.requestFocus();
             return false;
         }
 
         for (Instancia instancia : instancias) {
             if (asuntoTexto.equalsIgnoreCase(instancia.getAsunto())) {
-                mostrarMensajeInstancia(
+                utils.mostrarMensaje(
+                        mensajeInstancia,
                         "Ya existe una instancia con ese asunto."
                 );
                 asunto.requestFocus();
@@ -250,30 +325,18 @@ public class PrincipalUsuarioController {
         return true;
     }
 
+    // Desmarca todas las casillas de departamentos.
     private void limpiarDepartamentosSeleccionados() {
         for (Node nodo : departamentosContainer.getChildren()) {
-            if (nodo instanceof CheckBox) {
-                ((CheckBox) nodo).setSelected(false);
+            if (nodo instanceof CheckBox casilla) {
+                casilla.setSelected(false);
             }
         }
     }
 
-    private void mostrarMensajeInstancia(String texto) {
-        mensajeInstancia.setText(texto);
-        mensajeInstancia.setVisible(true);
-        mensajeInstancia.setManaged(true);
-    }
-
-    private void ocultarMensajeInstancia() {
-        mensajeInstancia.setText("");
-        mensajeInstancia.setVisible(false);
-        mensajeInstancia.setManaged(false);
-    }
-
+    // Muestra el formulario para crear una instancia.
     @FXML
     private void abrirNueva() {
-        ocultarMensajeInstancia();
-
         mostrarSeccion(
                 panelNueva,
                 botonNueva,
@@ -282,6 +345,7 @@ public class PrincipalUsuarioController {
         );
     }
 
+    // Muestra la tabla de instancias y vuelve a cargar sus datos.
     @FXML
     private void abrirInstancias() {
         mostrarSeccion(
@@ -294,6 +358,7 @@ public class PrincipalUsuarioController {
         cargarInstanciasUsuario();
     }
 
+    // Muestra el perfil del usuario.
     @FXML
     private void abrirPerfil() {
         mostrarSeccion(
@@ -304,41 +369,104 @@ public class PrincipalUsuarioController {
         );
     }
 
-    private void mostrarSeccion(
-            VBox panelActivo,
-            Button botonActivo,
-            String titulo,
-            String descripcion
-    ) {
-        VBox[] paneles = {
-                panelNueva,
-                panelInstancias,
-                panelPerfil
-        };
 
-        for (VBox panel : paneles) {
-            boolean activo = panel == panelActivo;
-            panel.setVisible(activo);
-            panel.setManaged(activo);
-        }
-
-        Button[] botones = {
-                botonNueva,
-                botonInstancias,
-                botonPerfil
-        };
-
-        for (Button boton : botones) {
-            boton.getStyleClass().remove("opcionActiva");
-        }
-
-        botonActivo.getStyleClass().add("opcionActiva");
-        tituloSeccion.setText(titulo);
-        descripcionSeccion.setText(descripcion);
-    }
-
+    // Cierra la sesión y vuelve a la pantalla de inicio.
     @FXML
     private void cerrarSesion(ActionEvent evento) throws IOException {
-        utils.abrirVista(evento, "hello-view.fxml");
+        utils.abrirVista(evento, "inicio.fxml");
     }
+
+    // Valida y guarda los cambios del perfil.
+    @FXML
+    private void actualizarPerfil() {
+        if (usuarioActual == null) {
+            utils.mostrarMensaje(
+                    mensajePerfil,
+                    "No se ha identificado al usuario."
+            );
+            return;
+        }
+
+        String nombreNuevo = campoNombrePerfil.getText().trim();
+        String correoNuevo = campoCorreoPerfil.getText().trim();
+
+        if (nombreNuevo.isBlank() || correoNuevo.isBlank()) {
+            utils.mostrarMensaje(
+                    mensajePerfil,
+                    "El nombre y el correo son obligatorios."
+            );
+            return;
+        }
+
+        if (!correoNuevo.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            utils.mostrarMensaje(
+                    mensajePerfil,
+                    "Introduce un correo electrónico válido."
+            );
+            return;
+        }
+
+        try {
+            UsuarioDAO usuarioDAO = new UsuarioDAO();
+
+            if (usuarioDAO.actualizarPerfil(
+                    usuarioActual.getDNI(),
+                    nombreNuevo,
+                    correoNuevo
+            )) {
+                saludo.setText("Bienvenido, " + nombreNuevo);
+
+                utils.mostrarMensaje(
+                        mensajePerfil,
+                        "Perfil actualizado correctamente."
+                );
+            } else {
+                utils.mostrarMensaje(
+                        mensajePerfil,
+                        "No se pudo actualizar el perfil."
+                );
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            utils.mostrarMensaje(
+                    mensajePerfil,
+                    "Error al actualizar el perfil."
+            );
+        }
+    }
+
+    // Carga los departamentos y crea una casilla para cada uno.
+    private void cargarDepartamentos() throws SQLException {
+        DepartamentoDAO departamentoDAO = new DepartamentoDAO();
+        List<Departamento> departamentos = departamentoDAO.getAll();
+
+        departamentosContainer.getChildren().clear();
+
+        for (Departamento departamento : departamentos) {
+            CheckBox casilla = new CheckBox(departamento.getNombre());
+            casilla.setUserData(departamento);
+            departamentosContainer.getChildren().add(casilla);
+        }
+
+        // Añade los departamentos al desplegable de filtro.
+        filtroDepartamento.getItems().setAll(departamentos);
+
+        // Hace que el desplegable muestre el nombre del departamento.
+        filtroDepartamento.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Departamento departamento) {
+                return departamento == null ? "" : departamento.getNombre();
+            }
+
+            @Override
+            public Departamento fromString(String texto) {
+                return null;
+            }
+        });
+
+        // Al elegir un departamento, vuelve a cargar la tabla con ese filtro.
+        filtroDepartamento.setOnAction(event -> cargarInstanciasUsuario());
+    }
+
 }

@@ -15,6 +15,7 @@ public class UsuarioDAO {
 
     private static final String SQL_GET_ALL = "SELECT * FROM Usuario";
     private static final String SQL_INSERT = "INSERT INTO Usuario (dni, nombre, email, contrasena_hash) VALUES (?, ?, ?, ?)";
+    private static final String SQL_UPDATE_PERFIL = "UPDATE Usuario SET nombre = ?, email = ? WHERE dni = ?";
     private ContrasenaHash PasswordUtil;
 
     public List<Usuario> getAll() throws SQLException {
@@ -58,6 +59,26 @@ public class UsuarioDAO {
 
             if ( ps.executeUpdate() == 0){
                 return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean actualizarPerfil(String dni, String nombre, String email) throws SQLException {
+
+        try (Connection conn = ConnectionBD.getConnection()) {
+            if (conn == null) {
+                return false;
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(SQL_UPDATE_PERFIL)) {
+                ps.setString(1, nombre);
+                ps.setString(2, email);
+                ps.setString(3, dni);
+
+                if (ps.executeUpdate() == 0) {
+                    return false;
+                }
             }
         }
         return true;

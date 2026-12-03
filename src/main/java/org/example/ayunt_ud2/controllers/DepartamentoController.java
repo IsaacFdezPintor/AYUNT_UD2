@@ -89,7 +89,6 @@ public class DepartamentoController {
         mostrarMensaje("Departamento registrado correctamente.");
     }
 
-
     private void iniciarSesion()  {
         String nombreIntroducido = nombre.getText().trim();
         String passwordIntroducida = contrasena.getText();
@@ -154,6 +153,6 @@ public class DepartamentoController {
 
     @FXML
     private void volverInicio(ActionEvent evento) throws IOException {
-        utils.abrirVista(evento, "hello-view.fxml");
+        utils.abrirVista(evento, "inicio.fxml");
     }
 }

@@ -4,6 +4,7 @@ Puntos Realizados por Isaac
 - Creación de codigo SQL 
 - Creación de la pantalla de bienvenida y controlador InicioController
 - Creación de pantalla de registro y su controlador  y metodo save()
+- Ver las instancia de un usuario
 - Hasehar
 - Creacion de DAOInstacia metodoe getall 
 - Creacion d emeotpodo crear intancia  y getall instancia e imprentarlo al controlador, 
@@ -20,6 +21,7 @@ Puntos Realizados por Ana Belén:
 - Creación de la pantalla principal del usuario y su controlador.
 - Reorganización de la estructura del proyecto.
 - Creación del formulario de creación de instancias.
+- Actualizar Usuario
 
 CREATE DATABASE IF NOT EXISTS ayuntamiento
 CHARACTER SET utf8mb4;
