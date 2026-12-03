@@ -10,8 +10,8 @@ public class InicioController {
     // Método llamado por el botón de inicio de sesión .
     @FXML
     private void abrirSesion(ActionEvent evento) throws IOException {
-        // Abre la vista de inicio de sesión "inicioSesion.fxml"
-        utils.abrirVista(evento, "inicioSesion.fxml");
+        // Abre la vista de inicio de sesión "InicioSesion.fxml"
+        utils.abrirVista(evento, "InicioSesion.fxml");
     }
 
     // Método llamado por el botón de registro del FXML.

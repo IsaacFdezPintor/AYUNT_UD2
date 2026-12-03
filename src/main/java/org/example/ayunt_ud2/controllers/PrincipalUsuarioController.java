@@ -18,6 +18,7 @@ import org.example.ayunt_ud2.model.DAO.GestionaDAO;
 import org.example.ayunt_ud2.model.DAO.InstanciaDAO;
 import org.example.ayunt_ud2.model.DAO.UsuarioDAO;
 import org.example.ayunt_ud2.model.entity.Departamento;
+import org.example.ayunt_ud2.model.entity.Gestiona;
 import org.example.ayunt_ud2.model.entity.Instancia;
 import org.example.ayunt_ud2.model.entity.Usuario;
 import org.example.ayunt_ud2.utils.utils;
@@ -184,10 +185,7 @@ public class PrincipalUsuarioController {
 
         } catch (SQLException e) {
             e.printStackTrace();
-            utils.mostrarMensaje(
-                    mensajeInstancia,
-                    "No se pudieron cargar tus instancias."
-            );
+            utils.mostrarMensaje(mensajeInstancia, "No se pudieron cargar tus instancias.");
         }
     }
 
@@ -201,85 +199,63 @@ public class PrincipalUsuarioController {
     // Valida los datos y guarda una instancia dirigida a los departamentos marcados.
     @FXML
     private void crearInstancia() {
-        if (usuarioActual == null) {
-            utils.mostrarMensaje(
-                    mensajeInstancia,
-                    "No se ha identificado al usuario."
-            );
-            return;
-        }
-
         String asuntoIntroducido = asunto.getText().trim();
         String contenidoIntroducido = contenido.getText().trim();
         List<Departamento> departamentosSeleccionados =
                 obtenerDepartamentosSeleccionados();
+        GestionaDAO gestionaDAO = new GestionaDAO();
 
         try {
             InstanciaDAO instanciaDAO = new InstanciaDAO();
             List<Instancia> instancias = instanciaDAO.getAll();
 
-            if (!validarFormulario(
-                    asuntoIntroducido,
-                    contenidoIntroducido,
-                    instancias,
-                    departamentosSeleccionados
-            )) {
+            if (!validarFormulario(asuntoIntroducido, contenidoIntroducido, instancias, departamentosSeleccionados)) {
                 return;
             }
 
             // Construye la instancia asociándola al usuario conectado.
-            Instancia instanciaNueva = new Instancia(
-                    LocalDate.now(),
-                    asuntoIntroducido,
-                    contenidoIntroducido,
-                    usuarioActual
-            );
+            Instancia instanciaNueva = new Instancia(LocalDate.now(), asuntoIntroducido, contenidoIntroducido, usuarioActual);
 
-            // Guarda primero la instancia en la tabla Instancia.
+            // Guarda la instancia y obtiene su número de registro.
             if (!instanciaDAO.save(instanciaNueva)) {
-                utils.mostrarMensaje(
-                        mensajeInstancia,
-                        "No se pudo guardar la instancia."
-                );
+                utils.mostrarMensaje(mensajeInstancia, "No se pudo guardar la instancia.");
                 return;
             }
 
-            // Después guarda las asociaciones con los departamentos en Gestiona.
-            GestionaDAO gestionaDAO = new GestionaDAO();
+            // Usa el número de registro para asignar los departamentos.
+            int numeroRegistro = instanciaNueva.getNumero_registro();
 
-            boolean asignacionesGuardadas =
-                    gestionaDAO.asignarDepartamentos(
-                            instanciaNueva.getNumero_registro(),
-                            departamentosSeleccionados
-                    );
+            try {
+                boolean asignados = gestionaDAO.asignarDepartamentos(numeroRegistro, departamentosSeleccionados);
 
-            if (!asignacionesGuardadas) {
-                utils.mostrarMensaje(
-                        mensajeInstancia,
-                        "La instancia se guardó, pero no se pudieron asignar los departamentos."
-                );
-                return;
+                if (!asignados) {
+                    utils.mostrarMensaje(mensajeInstancia, "No se ha podido enviat la instancia al departamento");
+                    System.out.println ("La instancia se guardó, pero faltan asignaciones. Registro: " + numeroRegistro);
+                    return;
+                }
+
+                utils.mostrarMensaje(mensajeInstancia, "Instancia registrada correctamente.");
+
+                asunto.clear();
+                contenido.clear();
+                limpiarDepartamentosSeleccionados();
+
+                // Abre la sección de instancias y actualiza la tabla.
+                abrirInstancias();
+
+            } catch (SQLException e) {
+                e.printStackTrace();
+                utils.mostrarMensaje(mensajeInstancia, "No se ha podido guardar la instancia");
+                System.out.println("Error al guardar o cargar los datos.");
             }
-
-            utils.mostrarMensaje(
-                    mensajeInstancia,
-                    "Instancia registrada correctamente."
-            );
-
-            asunto.clear();
-            contenido.clear();
-            limpiarDepartamentosSeleccionados();
-
-            // Abre la sección de instancias y actualiza la tabla.
-            abrirInstancias();
-
         } catch (SQLException e) {
-            e.printStackTrace();
-            utils.mostrarMensaje(
-                    mensajeInstancia,
-                    "Error al guardar o cargar los datos."
-            );
+            throw new RuntimeException(e);
         }
+        utils.mostrarMensaje(mensajeInstancia, "Instancia registrada correctamente.");
+        asunto.clear();
+        contenido.clear();
+        limpiarDepartamentosSeleccionados();
+        abrirInstancias();
     }
 
     // Comprueba que los campos obligatorios estén completos y que no se repita el asunto.
@@ -352,7 +328,7 @@ public class PrincipalUsuarioController {
                 panelInstancias,
                 botonInstancias,
                 "Mis instancias",
-                "Consulta tus solicitudes y su estado de tramitación."
+                "Consulta tus solicitudes."
         );
 
         cargarInstanciasUsuario();
@@ -378,7 +354,8 @@ public class PrincipalUsuarioController {
 
     // Valida y guarda los cambios del perfil.
     @FXML
-    private void actualizarPerfil() {
+    private void actualizarPerfil() throws SQLException {
+        UsuarioDAO usuarioDAO = new UsuarioDAO();
         if (usuarioActual == null) {
             utils.mostrarMensaje(
                     mensajePerfil,
@@ -398,6 +375,16 @@ public class PrincipalUsuarioController {
             return;
         }
 
+        for (Usuario usuario : usuarioDAO.getAll()) {
+            boolean esOtroUsuario = !usuarioActual.getDNI().equalsIgnoreCase(usuario.getDNI());
+
+            if (esOtroUsuario && correoNuevo.equalsIgnoreCase(usuario.getEmail())) {
+                utils.mostrarMensaje(mensajePerfil, "Ese correo ya está en uso.");
+                campoCorreoPerfil.requestFocus();
+                return;
+            }
+        }
+
         if (!correoNuevo.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
             utils.mostrarMensaje(
                     mensajePerfil,
@@ -406,8 +393,8 @@ public class PrincipalUsuarioController {
             return;
         }
 
+
         try {
-            UsuarioDAO usuarioDAO = new UsuarioDAO();
 
             if (usuarioDAO.actualizarPerfil(
                     usuarioActual.getDNI(),

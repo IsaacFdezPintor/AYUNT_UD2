@@ -75,7 +75,7 @@ public class RegistroController {
     // Abre la pantalla de inicio de sesión.
     @FXML
     private void abrirSesion(ActionEvent evento) throws IOException {
-        utils.abrirVista(evento, "inicioSesion.fxml");
+        utils.abrirVista(evento, "InicioSesion.fxml");
     }
 
     // Comprueba los campos antes de permitir el registro.
@@ -123,6 +123,14 @@ public class RegistroController {
             utils.mostrarMensaje(mensaje,"Introduce un correo electrónico válido.");
             correo.requestFocus();
             return false;
+        }
+        // Busca si ya existe un correo registrado con ese email .Si es false pone el foco en el campo
+        for (Usuario usuario : usuarios) {
+            if (emailTexto.equalsIgnoreCase(usuario.getEmail())) {
+                utils.mostrarMensaje(mensaje,"Ya existe un usuario con ese email.");
+                correo.requestFocus();
+                return false;
+            }
         }
 
         // Comprueba que se haya escrito una contraseña.Si es false pone el foco en el campo
