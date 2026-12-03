@@ -42,6 +42,7 @@ public class UsuarioDAO {
 
         return resultado;
     }
+
     public boolean save(Usuario u) throws SQLException {
         Connection conn = ConnectionBD.getConnection();
 
@@ -54,8 +55,11 @@ public class UsuarioDAO {
             ps.setString(2, u.getNombre());
             ps.setString(3, u.getEmail());
             ps.setString(4, PasswordUtil.hash(u.getPassword()));
-            
-            return ps.executeUpdate() == 1;
+
+            if ( ps.executeUpdate() == 0){
+                return false;
+            }
         }
+        return true;
     }
 }

@@ -1,34 +1,51 @@
 package org.example.ayunt_ud2.model.entity;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.Objects;
 
 public class Instancia {
-    private int n_Registro;
-    private Date f_Presentada;
+    private int numero_registro;
+    private LocalDate f_Presentada;
     private String asunto;
     private String contenido;
+    private Usuario usuario;
 
-    public Instancia(int n_Registro, Date f_Presentada, String asunto, String contenido) {
-        this.n_Registro = n_Registro;
+    public Instancia(int numero_registro ,LocalDate f_Presentada, String asunto, String contenido, Usuario usuario) {
+        this.numero_registro =numero_registro;
         this.f_Presentada = f_Presentada;
         this.asunto = asunto;
         this.contenido = contenido;
+        this.usuario= usuario;
     }
 
-    public int getN_Registro() {
-        return n_Registro;
+    public Instancia(LocalDate f_Presentada, String asunto, String contenido, Usuario usuario) {
+        this.f_Presentada = f_Presentada;
+        this.asunto = asunto;
+        this.contenido = contenido;
+        this.usuario= usuario;
     }
 
-    public void setN_Registro(int n_Registro) {
-        this.n_Registro = n_Registro;
+    public Usuario getUsuario() {
+        return usuario;
     }
 
-    public Date getF_Presentada() {
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
+    public int getNumero_registro() {
+        return numero_registro;
+    }
+
+    public void setNumero_registro(int numero_registro) {
+        this.numero_registro = numero_registro;
+    }
+
+    public LocalDate getF_Presentada() {
         return f_Presentada;
     }
 
-    public void setF_Presentada(Date f_Presentada) {
+    public void setF_Presentada(LocalDate f_Presentada) {
         this.f_Presentada = f_Presentada;
     }
 
@@ -52,18 +69,18 @@ public class Instancia {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Instancia instancia = (Instancia) o;
-        return n_Registro == instancia.n_Registro;
+        return numero_registro == instancia.numero_registro;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(n_Registro);
+        return Objects.hashCode(numero_registro);
     }
 
     @Override
     public String toString() {
         return "Instancia{" +
-                "n_Registro=" + n_Registro +
+                "n_Registro=" + numero_registro +
                 ", f_Presentada=" + f_Presentada +
                 ", asunto='" + asunto + '\'' +
                 ", contenido='" + contenido + '\'' +

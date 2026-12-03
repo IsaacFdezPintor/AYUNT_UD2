@@ -52,7 +52,10 @@ public class DepartamentoDAO {
             ps.setString(1, u.getNombre());
             ps.setString(2, PasswordUtil.hash(u.getContrasena()));
 
-            return ps.executeUpdate() == 1;
+            if (ps.executeUpdate() == 0){
+                return false;
+            }
         }
+        return true;
     }
 }

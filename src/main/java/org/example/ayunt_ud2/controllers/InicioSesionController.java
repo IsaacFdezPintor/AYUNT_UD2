@@ -11,36 +11,46 @@ import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+
 import org.example.ayunt_ud2.model.DAO.UsuarioDAO;
 import org.example.ayunt_ud2.model.entity.Usuario;
 import org.example.ayunt_ud2.utils.ContrasenaHash;
 import org.example.ayunt_ud2.utils.utils;
 
 public class InicioSesionController {
+
     @FXML private TextField correo;
     @FXML private PasswordField contrasena;
     @FXML private Label mensaje;
-    UsuarioDAO usuarioDAO = new UsuarioDAO();
+
+    private final UsuarioDAO usuarioDAO = new UsuarioDAO();
 
     @FXML
     private void iniciarSesion() {
         String emailIntroducido = correo.getText().trim();
         String passwordIntroducida = contrasena.getText();
-        if (!verificarFormulario(emailIntroducido,passwordIntroducida)){
+
+        if (!verificarFormulario(emailIntroducido, passwordIntroducida)) {
             return;
         }
+
         try {
             List<Usuario> usuarios = usuarioDAO.getAll();
 
             for (Usuario usuario : usuarios) {
-                boolean emailCoincide = emailIntroducido.equalsIgnoreCase(usuario.getEmail());
-                boolean passwordCoincide = emailCoincide && ContrasenaHash.verificar(passwordIntroducida, usuario.getPassword());
+                boolean emailCoincide =
+                        emailIntroducido.equalsIgnoreCase(usuario.getEmail());
 
-                if (emailCoincide && passwordCoincide) {
+                if (emailCoincide
+                        && ContrasenaHash.verificar(
+                        passwordIntroducida,
+                        usuario.getPassword()
+                )) {
                     abrirPrincipal(usuario);
                     return;
                 }
             }
+
             mostrarMensaje("Correo o contraseña incorrectos.");
 
         } catch (IOException e) {
@@ -48,12 +58,17 @@ public class InicioSesionController {
             mostrarMensaje("No se pudo abrir tu área personal. Inténtalo de nuevo.");
         } catch (SQLException e) {
             e.printStackTrace();
-            mostrarMensaje("No se pudo conectar con el servidor. Inténtalo más tarde.");
+            mostrarMensaje("Hay problemas con el servidor. Inténtalo más tarde.");
         }
     }
 
     private void abrirPrincipal(Usuario usuario) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/ayunt_ud2/principalUsuario.fxml"));
+        FXMLLoader loader = new FXMLLoader(
+                getClass().getResource(
+                        "/org/example/ayunt_ud2/principalUsuario.fxml"
+                )
+        );
+
         Parent vista = loader.load();
         PrincipalUsuarioController controller = loader.getController();
         controller.mostrarUsuario(usuario);
@@ -61,7 +76,7 @@ public class InicioSesionController {
         correo.getScene().setRoot(vista);
     }
 
-    private boolean  verificarFormulario (String emailTexto, String passwordTexto){
+    private boolean verificarFormulario(String emailTexto, String passwordTexto) {
         if (emailTexto.isBlank()) {
             mostrarMensaje("Introduce tu correo electrónico.");
             correo.requestFocus();
@@ -79,6 +94,7 @@ public class InicioSesionController {
             contrasena.requestFocus();
             return false;
         }
+
         return true;
     }
 

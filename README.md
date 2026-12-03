@@ -5,6 +5,8 @@ Puntos Realizados por Isaac
 - Creación de la pantalla de bienvenida y controlador InicioController
 - Creación de pantalla de registro y su controlador  y metodo save()
 - Hasehar
+- Creacion de DAOInstacia metodoe getall 
+- Creacion d emeotpodo crear intancia  y getall instancia e imprentarlo al controlador
 
 Puntos Realizados por Ana Belén:
 - Creación del boceto de las vistas.
@@ -33,7 +35,7 @@ contrasena_hash VARCHAR(255) NOT NULL
 CREATE TABLE Instancia (
 numero_registro INT AUTO_INCREMENT PRIMARY KEY,
 fecha_presentacion DATE NOT NULL,
-asunto VARCHAR(255) NOT NULL,
+asunto VARCHAR(255) NOT NULL UNIQUE,
 contenido VARCHAR(255),
 dni_usuario VARCHAR(15) NOT NULL,
 FOREIGN KEY (dni_usuario) REFERENCES Usuario(dni)
