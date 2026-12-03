@@ -6,7 +6,8 @@ Puntos Realizados por Isaac
 - Creación de pantalla de registro y su controlador  y metodo save()
 - Hasehar
 - Creacion de DAOInstacia metodoe getall 
-- Creacion d emeotpodo crear intancia  y getall instancia e imprentarlo al controlador
+- Creacion d emeotpodo crear intancia  y getall instancia e imprentarlo al controlador, 
+- Asignar n1 deparemno y nregistor a getsiona 
 
 Puntos Realizados por Ana Belén:
 - Creación del boceto de las vistas.

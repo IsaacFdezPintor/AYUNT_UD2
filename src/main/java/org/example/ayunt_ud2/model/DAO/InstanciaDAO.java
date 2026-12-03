@@ -13,11 +13,7 @@ public class InstanciaDAO {
 
     private static final String SQL_GET_ALL = "SELECT * FROM Instancia";
     private static final String SQL_INSERT = "INSERT INTO Instancia (fecha_presentacion,asunto,contenido,dni_usuario) VALUES (?, ?, ? , ? )";
-    private static final String SQL_GET_ID_USUARIO = "SELECT i.*, g.estado, g.observacion, d.nombre AS departamento " +
-                                                    "FROM Instancia AS i " +
-                                                    "INNER JOIN Gestiona AS g ON i.numero_registro = g.numero_registro " +
-                                                    "INNER JOIN Departamento AS d ON g.id_departamento = d.id " +
-                                                    "WHERE i.dni_usuario = ? ORDER BY i.fecha_presentacion DESC";
+
     private ContrasenaHash PasswordUtil;
 
     public List<Instancia> getAll() throws SQLException {

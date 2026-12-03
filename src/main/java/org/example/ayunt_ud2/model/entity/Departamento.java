@@ -13,6 +13,12 @@ public class Departamento {
         this.contrasena = contrasena;
 
     }
+    public Departamento(String nombre , String contrasena) {
+        this.id=id;
+        this.nombre = nombre;
+        this.contrasena = contrasena;
+
+    }
 
     public int getId() {
         return id;
