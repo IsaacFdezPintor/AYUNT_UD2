@@ -11,11 +11,20 @@ public class Gestiona {
     private LocalDate fechaAprobacion;
 
 
-    public Gestiona(Instancia instancia, Departamento departamento, String estado, String observacion) {
+    public Gestiona(Instancia instancia, Departamento departamento, String estado, String observacion, LocalDate fechaAprobacion) {
         this.instancia = instancia;
         this.departamento = departamento;
         this.estado = estado;
         this.observacion = observacion;
+        this.fechaAprobacion = fechaAprobacion;
+    }
+
+    public LocalDate getFechaAprobacion() {
+        return fechaAprobacion;
+    }
+
+    public void setFechaAprobacion(LocalDate fechaAprobacion) {
+        this.fechaAprobacion = fechaAprobacion;
     }
 
     public Instancia getInstancia() {
