@@ -1,27 +1,39 @@
 #pantalla {
-    -fx-background-color: #eaf0f6;
+    -sede-tinta: #132f4c;
+    -sede-texto: #41556a;
+    -sede-texto-claro: #e5f1fb;
+    -sede-borde: #d5e0eb;
+    -sede-borde-control: #a4b8cd;
+    -sede-fondo-control: #f1f6fc;
+    -sede-azul: #2058a1;
+    -sede-dorado: #f0bf64;
+    -sede-foco: #8a5409;
+
+    -fx-accent: -sede-azul;
+    -fx-focus-color: -sede-azul;
+    -fx-background-color: #edf3f8;
     -fx-font-family: "System";
 }
 
 #cabecera {
     -fx-background-color: white;
-    -fx-border-color: #d7e2ee;
+    -fx-border-color: -sede-borde;
     -fx-border-width: 0 0 1 0;
 }
 
 #institucion {
     -fx-font-size: 25px;
     -fx-font-weight: bold;
-    -fx-text-fill: #16365a;
+    -fx-text-fill: -sede-tinta;
 }
 
 #presentacion {
-    -fx-background-color: linear-gradient(to bottom right, #16365a, #246584);
-    -fx-background-radius: 14;
+    -fx-background-color: linear-gradient(to bottom right, -sede-tinta, #175c70);
+    -fx-background-radius: 16;
 }
 
 #detalle {
-    -fx-background-color: #f0bf64;
+    -fx-background-color: -sede-dorado;
     -fx-background-radius: 2;
 }
 
@@ -33,28 +45,29 @@
 
 #descripcion {
     -fx-font-size: 19px;
-    -fx-text-fill: #e5f1fb;
+    -fx-text-fill: -sede-texto-claro;
 }
 
 #panelAcceso {
     -fx-background-color: white;
-    -fx-background-radius: 14;
-    -fx-border-color: #d7e2ee;
-    -fx-border-radius: 14;
+    -fx-background-radius: 16;
+    -fx-border-color: -sede-borde;
+    -fx-border-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(19, 47, 76, 0.10), 16, 0.08, 0, 4);
 }
 
 #tituloAcceso {
     -fx-font-size: 28px;
     -fx-font-weight: bold;
-    -fx-text-fill: #16365a;
+    -fx-text-fill: -sede-tinta;
 }
 
 #ayuda {
     -fx-font-size: 17px;
-    -fx-text-fill: #475569;
+    -fx-text-fill: -sede-texto;
 }
 
-#sesion, #registro, #departamento {
+#sesion, #registro, #departamento, .botonSecundario {
     -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-padding: 11 18;
@@ -62,10 +75,11 @@
     -fx-border-radius: 8;
     -fx-border-width: 2;
     -fx-cursor: hand;
+    -fx-background-insets: 0;
 }
 
 #sesion {
-    -fx-background-color: #245caa;
+    -fx-background-color: linear-gradient(to bottom, #2864b1, -sede-azul);
     -fx-border-color: transparent;
     -fx-text-fill: white;
 }
@@ -74,56 +88,61 @@
     -fx-background-color: #194a8c;
 }
 
-#registro, #departamento {
-    -fx-background-color: #eef5ff;
-    -fx-border-color: #c4d6eb;
-    -fx-text-fill: #16365a;
+#sesion:pressed {
+    -fx-background-color: #153b70;
 }
 
-#registro:hover, #departamento:hover {
+#registro, #departamento, .botonSecundario {
+    -fx-background-color: -sede-fondo-control;
+    -fx-border-color: -sede-borde-control;
+    -fx-text-fill: -sede-tinta;
+}
+
+#registro:hover, #departamento:hover, .botonSecundario:hover {
     -fx-background-color: #dceaff;
 }
 
-#sesion:focused, #registro:focused, #departamento:focused {
-    -fx-border-color: #a36306;
+#registro:pressed, #departamento:pressed, .botonSecundario:pressed {
+    -fx-background-color: #cbdff5;
+}
+
+#sesion:focused, #registro:focused, #departamento:focused, .botonSecundario:focused {
+    -fx-border-color: -sede-foco;
 }
 
 .etiquetaCampo {
     -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: #16365a;
+    -fx-text-fill: -sede-tinta;
 }
 
 .campoAcceso {
     -fx-font-size: 16px;
-    -fx-padding: 11 12;
+    -fx-padding: 10 12;
+    -fx-background-insets: 0;
+    -fx-text-fill: -sede-tinta;
+    -fx-prompt-text-fill: #53677d;
     -fx-background-color: #f8fafc;
     -fx-background-radius: 8;
-    -fx-border-color: #c4d6eb;
+    -fx-border-color: -sede-borde-control;
     -fx-border-radius: 8;
     -fx-border-width: 2;
 }
 
 .campoAcceso:focused {
-    -fx-border-color: #245caa;
+    -fx-border-color: -sede-azul;
     -fx-background-color: white;
 }
 
-.botonSecundario {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-    -fx-padding: 11 18;
-    -fx-background-radius: 8;
-    -fx-border-radius: 8;
-    -fx-border-width: 2;
-    -fx-background-color: #eef5ff;
-    -fx-border-color: #c4d6eb;
-    -fx-text-fill: #16365a;
-    -fx-cursor: hand;
+.text-area.campoAcceso .content {
+    -fx-background-color: transparent;
 }
 
-.botonSecundario:hover { -fx-background-color: #dceaff; }
-.botonSecundario:focused { -fx-border-color: #a36306; }
+#sesion:disabled, #registro:disabled, #departamento:disabled,
+.botonSecundario:disabled, .opcionMenu:disabled {
+    -fx-opacity: 0.55;
+    -fx-cursor: default;
+}
 
 .mensajeAcceso {
     -fx-font-size: 14px;
@@ -132,31 +151,32 @@
 
 .textoBienvenida {
     -fx-font-size: 19px;
-    -fx-text-fill: #e5f1fb;
+    -fx-text-fill: -sede-texto-claro;
 }
 
 .tarjetaUsuario {
     -fx-padding: 20 24;
     -fx-background-color: white;
-    -fx-background-radius: 14;
-    -fx-border-color: #d7e2ee;
-    -fx-border-radius: 14;
+    -fx-background-radius: 16;
+    -fx-border-color: -sede-borde;
+    -fx-border-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(19, 47, 76, 0.10), 16, 0.08, 0, 4);
 }
 
 .tituloTarjeta {
     -fx-font-size: 23px;
     -fx-font-weight: bold;
-    -fx-text-fill: #16365a;
+    -fx-text-fill: -sede-tinta;
 }
 
 .textoTarjeta {
     -fx-font-size: 16px;
-    -fx-text-fill: #475569;
+    -fx-text-fill: -sede-texto;
 }
 
 .menuUsuario {
     -fx-padding: 28 18;
-    -fx-background-color: linear-gradient(to bottom right, #16365a, #246584);
+    -fx-background-color: linear-gradient(to bottom right, -sede-tinta, #175c70);
 }
 
 .tituloMenu {
@@ -167,7 +187,7 @@
 
 .saludoMenu {
     -fx-font-size: 16px;
-    -fx-text-fill: #e5f1fb;
+    -fx-text-fill: -sede-texto-claro;
 }
 
 .opcionMenu {
@@ -181,18 +201,33 @@
     -fx-border-width: 2;
     -fx-border-radius: 8;
     -fx-cursor: hand;
+    -fx-background-insets: 0;
 }
 
-.opcionMenu:hover { -fx-background-color: #32617e; }
+.opcionMenu:hover {
+    -fx-background-color: #32617e;
+}
+
+.opcionMenu:pressed {
+    -fx-background-color: #254c66;
+}
+
 .opcionMenu.opcionActiva {
-    -fx-background-color: #eef5ff;
-    -fx-text-fill: #16365a;
+    -fx-background-color: -sede-fondo-control;
+    -fx-text-fill: -sede-tinta;
     -fx-font-weight: bold;
 }
-.opcionMenu:focused { -fx-border-color: #f0bf64; }
+
+.opcionMenu.opcionActiva:hover {
+    -fx-background-color: #dceaff;
+}
+
+.opcionMenu:focused {
+    -fx-border-color: -sede-dorado;
+}
 
 .tituloSeccion {
     -fx-font-size: 32px;
     -fx-font-weight: bold;
-    -fx-text-fill: #16365a;
+    -fx-text-fill: -sede-tinta;
 }

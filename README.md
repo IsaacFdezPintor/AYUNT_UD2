@@ -64,4 +64,4 @@ FOREIGN KEY (id_departamento) REFERENCES Departamento(id),
 FOREIGN KEY (numero_registro) REFERENCES Instancia(numero_registro)
 );
 
-
+ 

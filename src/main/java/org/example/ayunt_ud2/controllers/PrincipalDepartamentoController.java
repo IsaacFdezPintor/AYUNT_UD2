@@ -139,4 +139,8 @@ public class PrincipalDepartamentoController {
         departamentoActual = null;
         tablaInstancias.getItems().clear();
     }
+
+    //TODO Mostrar numero de solicitudes realizadas
+
+
 }

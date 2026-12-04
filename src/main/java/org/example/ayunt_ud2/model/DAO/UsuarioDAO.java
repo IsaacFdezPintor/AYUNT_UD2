@@ -79,7 +79,7 @@ public class UsuarioDAO {
     }
 
     // Actualiza el nombre y el correo del usuario identificado por su DNI. Si falla devuelve false si no devuleve true
-    public boolean actualizarPerfil(String dni, String nombre, String email) throws SQLException {
+    public boolean actualizarPerfil(Usuario usuario) throws SQLException {
 
         try (Connection conn = ConnectionBD.getConnection()) {
             if (conn == null) {
@@ -88,9 +88,9 @@ public class UsuarioDAO {
 
             // Asigna el nombre, el correo y el DNI a los parámetros de la sentencia.
             try (PreparedStatement ps = conn.prepareStatement(SQL_UPDATE_PERFIL)) {
-                ps.setString(1, nombre);
-                ps.setString(2, email);
-                ps.setString(3, dni);
+                ps.setString(1, usuario.getNombre());
+                ps.setString(2, usuario.getEmail());
+                ps.setString(3, usuario.getDNI());
 
                 // Devuelve false si la sentencia no actualiza ninguna fila.
                 if (ps.executeUpdate() == 0) {
@@ -100,4 +100,6 @@ public class UsuarioDAO {
         }
         return true;
     }
+    //TODO Eliminar usuario
+
 }

@@ -55,9 +55,10 @@ public class PrincipalUsuarioController {
 
     // Tabla de instancias y sus columnas.
     @FXML private TableView<Instancia> tablaInstancias;
-    @FXML private TableColumn<Instancia, Integer> columnaNumeroRegistro;
-    @FXML private TableColumn<Instancia, LocalDate> columnaFecha;
-    @FXML private TableColumn<Instancia, String> columnaAsunto;
+    @FXML private TableColumn<Gestiona, Integer> columnaNumeroRegistro;
+    @FXML private TableColumn<Gestiona, LocalDate> columnaFecha;
+    @FXML private TableColumn<Gestiona, String> columnaAsunto;
+
 
     // Desplegable que filtra las instancias por un departamento.
     @FXML private ComboBox<Departamento> filtroDepartamento;
@@ -72,6 +73,8 @@ public class PrincipalUsuarioController {
         cargarDepartamentos();
         abrirInstancias();
     }
+
+    //TODO Mostrar numero de solicitudes realizadas
     // Recibe y guarda el usuario que ha iniciado sesión.
     public void mostrarUsuario(Usuario usuario) {
         if (usuario == null) {
@@ -124,23 +127,30 @@ public class PrincipalUsuarioController {
         // Para cada instancia de la tabla, toma su número de registro y lo muestra en la columnaNumeroRegistro.
         columnaNumeroRegistro.setCellValueFactory(fila ->
                 new ReadOnlyObjectWrapper<>(
-                        fila.getValue().getNumero_registro()
+                        fila.getValue().getInstancia().getNumero_registro()
                 )
         );
 
         // Para cada instancia de la tabla, toma su fecha y lo muestra en la columnafecha.
         columnaFecha.setCellValueFactory(fila ->
-                new ReadOnlyObjectWrapper<>(
-                        fila.getValue().getF_Presentada()
+                new ReadOnlyObjectWrapper<>(fila.getValue().getInstancia().getF_Presentada()
                 )
         );
 
         // Para cada instancia, toma su asunto y lo muestra en la columnaAsunto.
         columnaAsunto.setCellValueFactory(fila ->
-                new ReadOnlyStringWrapper(
-                        fila.getValue().getAsunto()
+                new ReadOnlyStringWrapper(fila.getValue().getInstancia().getAsunto()
                 )
         );
+
+        // Activar el metodoDetalleInstacia cuando pulsemos una instancia
+        tablaInstancias.getSelectionModel()
+                .selectedItemProperty()
+                .addListener((observable, anterior, seleccionada) -> {
+                    if (seleccionada != null) {
+                        mostrarDetalleInstancia(seleccionada);
+                    }
+                });
     }
 
     // Devuelve una lista con los departamentos cuyas casillas están marcadas.
@@ -158,27 +168,19 @@ public class PrincipalUsuarioController {
 
     // Carga las instancias del usuario, aplicando el filtro si se ha elegido uno.
     private void cargarInstanciasUsuario() {
-        if (usuarioActual == null) {
-            return;
-        }
 
         try {
             InstanciaDAO instanciaDAO = new InstanciaDAO();
-            Departamento seleccionado = filtroDepartamento.getValue();
+            Departamento departamentoSeleccioando = filtroDepartamento.getValue();
 
             List<Instancia> instancias;
 
-            if (seleccionado == null) {
+            if (departamentoSeleccioando == null) {
                 // Sin departamento seleccionado, muestra todas las instancias.
-                instancias = instanciaDAO.getPorDniUsuario(
-                        usuarioActual.getDNI()
-                );
+                instancias = instanciaDAO.getPorDniUsuario(usuarioActual);
             } else {
                 // Con departamento seleccionado, muestra solo las relacionadas.
-                instancias = instanciaDAO.getPorDniUsuarioYDepartamento(
-                        usuarioActual.getDNI(),
-                        seleccionado.getId()
-                );
+                instancias = instanciaDAO.getPorDniUsuarioYDepartamento(usuarioActual, departamentoSeleccioando);
             }
 
             tablaInstancias.getItems().setAll(instancias);
@@ -222,15 +224,13 @@ public class PrincipalUsuarioController {
                 return;
             }
 
-            // Usa el número de registro para asignar los departamentos.
-            int numeroRegistro = instanciaNueva.getNumero_registro();
 
             try {
-                boolean asignados = gestionaDAO.asignarDepartamentos(numeroRegistro, departamentosSeleccionados);
+                boolean asignados = gestionaDAO.asignarDepartamentos(instanciaNueva, departamentosSeleccionados);
 
                 if (!asignados) {
                     utils.mostrarMensaje(mensajeInstancia, "No se ha podido enviat la instancia al departamento");
-                    System.out.println ("La instancia se guardó, pero faltan asignaciones. Registro: " + numeroRegistro);
+                    System.out.println ("La instancia se guardó, pero faltan asignaciones. Registro: ");
                     return;
                 }
 
@@ -395,23 +395,14 @@ public class PrincipalUsuarioController {
 
 
         try {
-
-            if (usuarioDAO.actualizarPerfil(
-                    usuarioActual.getDNI(),
-                    nombreNuevo,
-                    correoNuevo
-            )) {
+                usuarioActual.setNombre(nombreNuevo);
+                usuarioActual.setEmail(correoNuevo);
+            if (usuarioDAO.actualizarPerfil(usuarioActual)) {
                 saludo.setText("Bienvenido, " + nombreNuevo);
 
-                utils.mostrarMensaje(
-                        mensajePerfil,
-                        "Perfil actualizado correctamente."
-                );
+                utils.mostrarMensaje(mensajePerfil, "Perfil actualizado correctamente.");
             } else {
-                utils.mostrarMensaje(
-                        mensajePerfil,
-                        "No se pudo actualizar el perfil."
-                );
+                utils.mostrarMensaje(mensajePerfil, "No se pudo actualizar el perfil.");
             }
 
         } catch (SQLException e) {
@@ -455,5 +446,73 @@ public class PrincipalUsuarioController {
         // Al elegir un departamento, vuelve a cargar la tabla con ese filtro.
         filtroDepartamento.setOnAction(event -> cargarInstanciasUsuario());
     }
+
+
+    //TODO Completar metodo
+    // Recibe la fila seleccionada de la tabla.
+    private void mostrarDetalleInstancia(Instancia instancia) throws SQLException {
+
+        GestionaDAO gestionaDAO = new GestionaDAO();
+
+        List<Gestiona> gestiones = gestionaDAO.getPorNumeroRegistro(instancia);
+
+        // Obtiene la instancia relacionada con esta gestión.
+        Instancia instancia = gestiona.ge();
+
+        // Obtiene la observación registrada por el departamento.
+        String observacion = gestiona.getObservacion();
+
+        // Si no hay observación, muestra un texto alternativo.
+        if (observacion == null || observacion.isBlank()) {
+            observacion = "Sin observaciones";
+        }
+
+        // Obtiene el nombre del departamento.
+        // Si no hay departamento asociado, muestra "No disponible".
+        String nombreDepartamento = gestiona.getDepartamento().getNombre();
+
+        // Prepara el texto que aparecerá en la alerta.
+        String detalles =
+                "Número de registro: " + instancia.getNumero_registro() + "\n" +
+                        "Asunto: " + instancia.getAsunto() + "\n" +
+                        "Fecha: " + instancia.getF_Presentada() + "\n" +
+                        "Contenido: " + instancia.getContenido() + "\n" +
+                        "Departamento: " + nombreDepartamento + "\n" +
+                        "Estado: " + gestiones.getEstado() + "\n" +
+                        "Observación: " + observacion;
+
+        for (Gestiona gestiona : gestiones) {
+            String observacion = gestiona.getObservacion();
+
+            if (observacion == null || observacion.isBlank()) {
+                observacion = "Sin observaciones";
+            }
+
+            detalles.append("\n\nDepartamento: ")
+                    .append(gestiona.getDepartamento().getNombre())
+                    .append("\nEstado: ")
+                    .append(gestiona.getEstado())
+                    .append("\nObservación: ")
+                    .append(observacion);
+        }
+
+        // Crea una alerta informativa.
+        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+
+        // Define el título de la ventana.
+        alerta.setTitle("Detalle de la instancia");
+
+        // Define el encabezado de la ventana con el número de registro.
+        alerta.setHeaderText(
+                "Instancia " + instancia.getNumero_registro()
+        );
+
+        // Añade los datos preparados al cuerpo de la alerta.
+        alerta.setContentText(detalles);
+
+        // Muestra la alerta y espera a que el usuario la cierre.
+        alerta.showAndWait();
+    }
+
 
 }

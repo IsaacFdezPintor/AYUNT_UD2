@@ -24,7 +24,7 @@ public class InstanciaDAO {
                                                             "WHERE dni_usuario = ? " +
                                                             "ORDER BY fecha_presentacion DESC";
 
-    // Selecciona todos los datos de una instancia, de un usuario y departamento especifico
+    // Selecciona todos los datos de una instancia (No repetidos), de un usuario y departamento especifico. Ademas cuenta el nº departamentos que tiene asignado
     private static final String SQL_GET_POR_DNI_Y_DEPARTAMENTO = "SELECT DISTINCT i.* " +
                                                                     "FROM Instancia AS i " +
                                                                     "INNER JOIN Gestiona AS g " +
@@ -101,7 +101,7 @@ public class InstanciaDAO {
     }
 
     // Consulta las instancias presentadas por el usuario con ese DNI.
-    public List<Instancia> getPorDniUsuario(String dniUsuario) throws SQLException {
+    public List<Instancia> getPorDniUsuario(Usuario usuario) throws SQLException {
 
         List<Instancia> resultado = new ArrayList<>();
 
@@ -112,11 +112,11 @@ public class InstanciaDAO {
 
             try (PreparedStatement ps = conn.prepareStatement(SQL_GET_POR_DNI_USUARIO)) {
                 // Rellena el parámetro del WHERE con el DNI recibido.
-                ps.setString(1, dniUsuario);
+                ps.setString(1, usuario.getDNI());
 
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
-                        Usuario usuario = new Usuario(
+                        Usuario usuarioNuevo = new Usuario(
                                 rs.getString("dni_usuario"),
                                 null,
                                 null,
@@ -128,7 +128,7 @@ public class InstanciaDAO {
                                 rs.getDate("fecha_presentacion").toLocalDate(),
                                 rs.getString("asunto"),
                                 rs.getString("contenido"),
-                                usuario
+                                usuarioNuevo
                         );
 
                         resultado.add(instancia);
@@ -141,7 +141,7 @@ public class InstanciaDAO {
     }
 
     // Consulta las instancias de un usuario que están asignadas al departamento indicado.
-    public List<Instancia> getPorDniUsuarioYDepartamento(String dniUsuario, int idDepartamento) throws SQLException {
+    public List<Instancia> getPorDniUsuarioYDepartamento(Usuario usuario, Departamento departamento) throws SQLException {
 
         List<Instancia> resultado = new ArrayList<>();
 
@@ -153,12 +153,12 @@ public class InstanciaDAO {
             try (PreparedStatement ps = conn.prepareStatement(SQL_GET_POR_DNI_Y_DEPARTAMENTO)) {
 
                 // Rellena los parámetros del WHERE con el DNI y el identificador del departamento.
-                ps.setString(1, dniUsuario);
-                ps.setInt(2, idDepartamento);
+                ps.setString(1, usuario.getDNI());
+                ps.setInt(2, departamento.getId());
 
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
-                        Usuario usuario = new Usuario(
+                        Usuario usuarioNuevo = new Usuario(
                                 rs.getString("dni_usuario"),
                                 null,
                                 null,
@@ -170,7 +170,7 @@ public class InstanciaDAO {
                                 rs.getDate("fecha_presentacion").toLocalDate(),
                                 rs.getString("asunto"),
                                 rs.getString("contenido"),
-                                usuario
+                                usuarioNuevo
                         );
 
                         resultado.add(instancia);
@@ -181,4 +181,5 @@ public class InstanciaDAO {
 
         return resultado;
     }
+
 }

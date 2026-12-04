@@ -52,7 +52,7 @@ public class DepartamentoDAO {
     }
 
    // Guarda un departamento nuevo en la base de datos.
-   public boolean save (Departamento u) throws SQLException {
+   public boolean save (Departamento departamento) throws SQLException {
         Connection conn = ConnectionBD.getConnection();
 
         // Devuelve false si no se puede obtener la conexión.
@@ -61,9 +61,9 @@ public class DepartamentoDAO {
         }
 
         try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT)) {
-            ps.setString(1, u.getNombre());
+            ps.setString(1, departamento.getNombre());
             // Calcula el hash de la contraseña y lo asigna al segundo parámetro.
-            ps.setString(2, PasswordUtil.hash(u.getContrasena()));
+            ps.setString(2, PasswordUtil.hash(departamento.getContrasena()));
 
             // Devuelve false si el INSERT no añade ninguna fila.
             if (ps.executeUpdate() == 0){
@@ -72,4 +72,15 @@ public class DepartamentoDAO {
         }
         return true;
     }
+
+    // TODO Actualizar Departamento
+
+    // TODO Filtrar por Usuario
+
+    // TODO Filtrar por Estado de la Instancia
+
+    //TODO Filtrar por fecha
+
+    //TODO Eliminar departamento
+
 }
