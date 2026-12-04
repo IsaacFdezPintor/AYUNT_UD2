@@ -1,0 +1,157 @@
+@startuml
+title Diagrama de clases del Ayuntamiento
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "Aplicación" {
+    class Launcher {
+        +{static} main(args: String[]): void
+    }
+    class HelloApplication {
+        +start(stage: Stage): void
+    }
+}
+
+package "Controladores JavaFX" {
+    class InicioController
+    class InicioSesionController {
+        -iniciarSesion(): void
+    }
+    class RegistroController {
+        -registrarse(): void
+    }
+    class DepartamentoController {
+        -registrarse(): void
+        -iniciarSesion(): void
+    }
+    class PrincipalUsuarioController {
+        +mostrarUsuario(usuario: Usuario): void
+        -crearInstancia(): void
+        -actualizarPerfil(): void
+    }
+    class PrincipalDepartamentoController {
+        +mostrarDepartamento(departamento: Departamento): void
+        -cargarInstanciasDepartamento(): void
+    }
+}
+
+package "Entidades" {
+    class Usuario {
+        -dni: String
+        -nombre: String
+        -email: String
+        -password: String
+    }
+    class Instancia {
+        -numero_registro: int
+        -f_Presentada: LocalDate
+        -asunto: String
+        -contenido: String
+    }
+    class Departamento {
+        -id: int
+        -nombre: String
+        -contrasena: String
+    }
+    class Gestiona {
+        -estado: String
+        -observacion: String
+        -fechaAprobacion: LocalDate
+    }
+    enum Estado {
+        APROBADO
+        REVISANDO
+        PENDIENTE
+        CANCELADA
+    }
+
+    Instancia "0..*" --> "1" Usuario : usuario
+    Gestiona "0..*" --> "1" Instancia : instancia
+    Gestiona "0..*" --> "1" Departamento : departamento
+}
+
+package "Acceso a datos" {
+    class UsuarioDAO {
+        +getAll(): List<Usuario>
+        +save(u: Usuario): boolean
+        +actualizarPerfil(usuario: Usuario): boolean
+    }
+    class DepartamentoDAO {
+        +getAll(): List<Departamento>
+        +save(departamento: Departamento): boolean
+    }
+    class InstanciaDAO {
+        +getAll(): List<Instancia>
+        +save(instancia: Instancia): boolean
+        +getPorDniUsuario(usuario: Usuario): List<Instancia>
+        +getPorDniUsuarioYDepartamento(usuario: Usuario, departamento: Departamento): List<Instancia>
+    }
+    class GestionaDAO {
+        +getPorDepartamento(departamento: Departamento): List<Gestiona>
+        +asignarDepartamentos(instancia: Instancia, departamentos: List<Departamento>): boolean
+        +getPorNumeroRegistro(instancia: Instancia): List<Gestiona>
+    }
+}
+
+package "Conexión" {
+    class ConnectionBD {
+        +{static} getConnection(): Connection
+    }
+    class ConnectionProperties {
+        -server: String
+        -port: String
+        -dataBase: String
+        -user: String
+        -password: String
+        -url: String
+    }
+    class XMLManager
+}
+
+package "Utilidades" {
+    class utils {
+        +{static} abrirVista(evento: ActionEvent, archivo: String): void
+        +{static} mostrarMensaje(etiqueta: Label, texto: String): void
+    }
+    class ContrasenaHash {
+        +{static} hash(password: String): String
+        +{static} verificar(passwordIntroducida: String, hashGuardado: String): boolean
+    }
+}
+
+Launcher ..> HelloApplication
+HelloApplication ..> InicioController : FXML
+InicioController ..> utils
+InicioSesionController --> UsuarioDAO : usuarioDAO
+RegistroController --> UsuarioDAO : usuarioDAO
+InicioSesionController ..> PrincipalUsuarioController
+RegistroController ..> PrincipalUsuarioController
+DepartamentoController ..> PrincipalDepartamentoController
+DepartamentoController ..> DepartamentoDAO
+PrincipalUsuarioController ..> UsuarioDAO
+PrincipalUsuarioController ..> DepartamentoDAO
+PrincipalUsuarioController ..> InstanciaDAO
+PrincipalUsuarioController ..> GestionaDAO
+PrincipalDepartamentoController ..> GestionaDAO
+PrincipalUsuarioController --> "0..1" Usuario : usuarioActual
+PrincipalDepartamentoController --> "0..1" Departamento : departamentoActual
+InicioSesionController ..> ContrasenaHash
+DepartamentoController ..> ContrasenaHash
+
+UsuarioDAO ..> Usuario
+DepartamentoDAO ..> Departamento
+InstanciaDAO ..> Instancia
+InstanciaDAO ..> Usuario
+InstanciaDAO ..> Departamento
+GestionaDAO ..> Gestiona
+GestionaDAO ..> Instancia
+GestionaDAO ..> Departamento
+UsuarioDAO ..> ConnectionBD
+DepartamentoDAO ..> ConnectionBD
+InstanciaDAO ..> ConnectionBD
+GestionaDAO ..> ConnectionBD
+UsuarioDAO ..> ContrasenaHash
+DepartamentoDAO ..> ContrasenaHash
+ConnectionBD ..> XMLManager
+ConnectionBD ..> ConnectionProperties
+@enduml
