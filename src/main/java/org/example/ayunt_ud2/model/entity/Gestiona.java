@@ -1,12 +1,14 @@
 package org.example.ayunt_ud2.model.entity;
 
 import java.util.Objects;
+import java.time.LocalDate;
 
 public class Gestiona {
     private Instancia instancia;
     private Departamento departamento;
     private String estado;
     private String observacion;
+    private LocalDate fechaAprobacion;
 
 
     public Gestiona(Instancia instancia, Departamento departamento, String estado, String observacion) {
