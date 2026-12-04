@@ -30,6 +30,7 @@ public class ConnectionProperties implements Serializable {
     private String dataBase;
     private String user;
     private String password;
+    private String url;
 
     /**
      * Constructor vacío requerido por JAXB para la deserialización del XML.
@@ -71,16 +72,12 @@ public class ConnectionProperties implements Serializable {
         return password;
     }
 
-    /**
-     * Construye la URL JDBC necesaria para conectar con MySQL.
-     * El formato generado es:
-     * <pre>
-     * jdbc:mysql://servidor:puerto/baseDeDatos
-     * </pre>
-     *
-     * @return URL de conexión JDBC
-     */
+
     public String getURL() {
+        if (url != null && !url.isBlank()) {
+            return url.trim();
+        }
+
         return "jdbc:mysql://" + server + ":" + port + "/" + dataBase;
     }
 }

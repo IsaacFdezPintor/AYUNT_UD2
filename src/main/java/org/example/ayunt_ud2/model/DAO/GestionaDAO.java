@@ -21,20 +21,16 @@ public class GestionaDAO {
                                                                 + "WHERE g.id_departamento = ? "
                                                                 + "ORDER BY i.fecha_presentacion DESC, i.numero_registro DESC";
 
-    // Devuelve los datos de instancia , gestiona y departemento de una instanca especifica
-    private static final String SQL_GET_POR_NUMERO_REGISTRO = "SELECT i.* g.* ,d.* " +
-                                                                "FROM Gestiona AS g " +
-                                                                "INNER JOIN Instancia AS i " +
-                                                                "ON i.numero_registro = g.numero_registro " +
-                                                                "INNER JOIN Departamento AS d " +
-                                                                "ON d.id = g.id_departamento " +
-                                                                "WHERE i.numero_registro = ?";
+    private static final String SQL_GET_POR_NUMERO_REGISTRO = """
+            SELECT g.id_departamento, d.nombre AS nombre_departamento, g.estado, g.observacion
+            FROM Gestiona g
+            INNER JOIN Departamento d ON d.id = g.id_departamento
+            WHERE g.numero_registro = ?
+            ORDER BY g.id_departamento
+            """;
 
     // INSERT añade una fila por cada departamento asignado a la instancia.
     private static final String SQL_INSERT_ASIGNACION = "INSERT INTO Gestiona (id_departamento, numero_registro) VALUES (?, ?)";
-
-    // CUENTA todos los departamentos que gestiona una Instancia
-    private static final String SQL_CONTAR_DEPARTAMENTOS = "SELECT COUNT(*) AS total  FROM Gestiona WHERE numero_registro = ?";
 
     // Consulta las solicitudes y el estado que tienen en este departamento.
     public List<Gestiona> getPorDepartamento(Departamento departamento) throws SQLException {
@@ -90,33 +86,12 @@ public class GestionaDAO {
     public List<Gestiona> getPorNumeroRegistro(Instancia instancia) throws SQLException {
 
         List<Gestiona> resultado = new ArrayList<>();
-        Connection conn = ConnectionBD.getConnection();
-
-        if (conn == null) {
-            return resultado;
-        }
-
-        try (PreparedStatement ps = conn.prepareStatement(SQL_GET_POR_NUMERO_REGISTRO)) {
-
+        try (Connection conn = ConnectionBD.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQL_GET_POR_NUMERO_REGISTRO)) {
             ps.setInt(1, instancia.getNumero_registro());
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Usuario usuario = new Usuario(
-                            rs.getString("dni_usuario"),
-                            null,
-                            null,
-                            null
-                    );
-
-                    Instancia instanciaNuevo = new Instancia(
-                            rs.getInt("numero_registro"),
-                            rs.getDate("fecha_presentacion").toLocalDate(),
-                            rs.getString("asunto"),
-                            rs.getString("contenido"),
-                            usuario
-                    );
-
                     Departamento departamento = new Departamento(
                             rs.getInt("id_departamento"),
                             rs.getString("nombre_departamento"),
