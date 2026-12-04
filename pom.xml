@@ -89,7 +89,7 @@
                     <execution>
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>com.example.ayunt_ud2/HelloApplication</mainClass>
+                            <mainClass>org.example.ayunt_ud2.Launcher</mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>

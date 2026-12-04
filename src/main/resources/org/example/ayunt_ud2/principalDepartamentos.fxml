@@ -100,20 +100,20 @@
                                VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="columnaRegistro"
-                                         text="N.º registro"
-                                         prefWidth="110" />
-                            <TableColumn fx:id="columnaAsunto"
-                                         text="Asunto"
-                                         prefWidth="220" />
+                                         prefWidth="133.0"
+                                         text="N.º registro" />
                             <TableColumn fx:id="columnaFecha"
-                                         text="Fecha"
-                                         prefWidth="130" />
-                            <TableColumn fx:id="columnaUsuario"
-                                         text="DNI del usuario"
-                                         prefWidth="150" />
+                                         prefWidth="133.0"
+                                         text="Fecha" />
+                            <TableColumn fx:id="columnaAsunto"
+                                         prefWidth="133.0"
+                                         text="Asunto" />
                             <TableColumn fx:id="columnaEstado"
-                                         text="Estado"
-                                         prefWidth="140" />
+                                         prefWidth="133.0"
+                                         text="Estado" />
+                            <TableColumn fx:id="columnaUsuario"
+                                         prefWidth="133.0"
+                                         text="DNI del usuario" />
                         </columns>
                     </TableView>
                 </VBox>

@@ -10,6 +10,12 @@ public class Gestiona {
     private String observacion;
     private LocalDate fechaAprobacion;
 
+    public Gestiona(Instancia instancia, Departamento departamento, String estado, String observacion) {
+        this.instancia = instancia;
+        this.departamento = departamento;
+        this.estado = estado;
+        this.observacion = observacion;
+    }
 
     public Gestiona(Instancia instancia, Departamento departamento, String estado, String observacion, LocalDate fechaAprobacion) {
         this.instancia = instancia;

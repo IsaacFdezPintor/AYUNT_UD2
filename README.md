@@ -22,6 +22,8 @@ Puntos Realizados por Ana Belén:
 - Reorganización de la estructura del proyecto.
 - Creación del formulario de creación de instancias.
 - Actualizar Usuario
+- Creación del controlador de la pantalla principal del departamento.
+- Creación del método getPorDepartamento() en el GestionaDAO para obtener las instancias asignadas a un departamento.
 
 CREATE DATABASE IF NOT EXISTS ayuntamiento
 CHARACTER SET utf8mb4;
