@@ -54,7 +54,7 @@ Puntos Realizados por Ana Belén:
 - Creación de la conexión de a la base de datos.
 - Añadir las dependencias al proyecto.
 - Creación de la pantalla de inicio de sesión.
-- Controlador de la pnatalla de inicio y metodo GetAll();
+- Controlador de la pantalla de inicio y método GetAll();
 - Creación de la pantalla de registro e inicio de sesión para departamentos.
 - Creación del controlador de la pantalla de registro e inicio de sesión para departamentos.
 - Creación de la pantalla principal del usuario y su controlador.
@@ -63,6 +63,9 @@ Puntos Realizados por Ana Belén:
 - Actualizar Usuario
 - Creación del controlador de la pantalla principal del departamento.
 - Creación del método getPorDepartamento() en el GestionaDAO para obtener las instancias asignadas a un departamento.
+- Comentarios en el código para mejorar la comprensión del proyecto.
+- Creación de la pantalla de visualización de instancias asignadas a un departamento y su controlador.
+- Refactorización del proyecto
 
 CREATE DATABASE IF NOT EXISTS ayuntamiento
 CHARACTER SET utf8mb4;

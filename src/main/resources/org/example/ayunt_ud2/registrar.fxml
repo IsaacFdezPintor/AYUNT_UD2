@@ -1,75 +1,193 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 
-<BorderPane fx:id="pantalla" prefWidth="1000" prefHeight="640" stylesheets="@style.css"
-            xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/21"
-            fx:controller="org.example.ayunt_ud2.controllers.RegistroController">
+
+<?import javafx.scene.control.ComboBox?>
+<BorderPane fx:id="pantalla" prefHeight="640" prefWidth="1000" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.ayunt_ud2.controllers.PrincipalUsuarioController">
+
+    <!-- ================= ZONA SUPERIOR (CABECERA) ================= -->
     <top>
+        <!-- HBox organiza sus elementos hijos en una fila horizontal -->
         <HBox fx:id="cabecera" alignment="CENTER_LEFT" spacing="20">
-            <padding>
-                <Insets top="16" right="28" bottom="16" left="28" />
-            </padding>
+            <padding><Insets bottom="16" left="28" right="28" top="16" /></padding>
             <Label fx:id="institucion" text="Ayuntamiento" />
+            <!-- Region con hgrow="ALWAYS" actúa como un espacio invisible que empuja el siguiente elemento a la derecha -->
             <Region HBox.hgrow="ALWAYS" />
-            <Button styleClass="botonSecundario" text="Volver al inicio" onAction="#volverInicio" />
+            <Label styleClass="etiquetaCampo" text="Área ciudadana" />
         </HBox>
     </top>
+
+    <!-- ================= ZONA IZQUIERDA (MENÚ LATERAL) ================= -->
+    <left>
+        <!-- VBox organiza sus elementos hijos en una columna vertical -->
+        <VBox minWidth="230" prefWidth="230" spacing="12" styleClass="menuUsuario">
+            <Label minHeight="-Infinity" styleClass="tituloMenu" text="Mi sede electrónica" wrapText="true" />
+            <!-- Etiqueta dinámica que el controlador actualizará con el nombre del ciudadano -->
+            <Label minHeight="-Infinity" fx:id="saludo" styleClass="saludoMenu" text="Bienvenido" wrapText="true" />
+            <Region minHeight="14" />
+
+            <!-- Botones de navegación: maxWidth="Infinity" hace que ocupen todo el ancho del menú -->
+            <!-- onAction="#metodo" enlaza el clic con el método correspondiente en PrincipalUsuarioController -->
+            <Button fx:id="botonNueva" maxWidth="Infinity" onAction="#abrirNueva" styleClass="opcionMenu" text="Nueva instancia" />
+            <Button fx:id="botonInstancias" maxWidth="Infinity" onAction="#abrirInstancias" styleClass="opcionMenu" text="Mis instancias" />
+            <Button fx:id="botonPerfil" maxWidth="Infinity" onAction="#abrirPerfil" styleClass="opcionMenu" text="Mi perfil" />
+
+            <!-- Espaciador vertical que empuja el botón de "Cerrar sesión" hasta el fondo del menú -->
+            <Region VBox.vgrow="ALWAYS" />
+            <Button maxWidth="Infinity" onAction="#cerrarSesion" styleClass="opcionMenu" text="Cerrar sesión" />
+        </VBox>
+    </left>
+
+    <!-- ================= ZONA CENTRAL (CONTENIDO DINÁMICO) ================= -->
     <center>
-        <GridPane hgap="16">
-            <padding><Insets top="16" right="24" bottom="24" left="24" /></padding>
-            <columnConstraints>
-                <ColumnConstraints percentWidth="55" />
-                <ColumnConstraints percentWidth="45" />
-            </columnConstraints>
-            <rowConstraints><RowConstraints percentHeight="100" /></rowConstraints>
+        <VBox spacing="10">
+            <padding><Insets bottom="24" left="28" right="28" top="26" /></padding>
 
-            <VBox fx:id="presentacion" alignment="CENTER_LEFT" spacing="18">
-                <padding><Insets top="24" right="30" bottom="24" left="30" /></padding>
-                <Region fx:id="detalle" minHeight="5" maxHeight="5" prefWidth="48" maxWidth="48" />
-                <Label fx:id="titulo" text="Crea tu cuenta ciudadana" wrapText="true" />
-                <Label fx:id="descripcion" maxWidth="460"
-                       text="Regístrate para realizar trámites telemáticos, presentar instancias y consultar el estado de tus solicitudes."
-                       wrapText="true" />
-            </VBox>
+            <!-- Encabezados dinámicos de la sección activa -->
+            <Label minHeight="-Infinity" fx:id="tituloSeccion" styleClass="tituloSeccion" text="Mis instancias" wrapText="true" />
+            <Label minHeight="-Infinity" fx:id="descripcionSeccion" styleClass="textoTarjeta" text="Consulta tus solicitudes y su estado de tramitación." wrapText="true" />
 
-            <VBox fx:id="panelAcceso" styleClass="tarjeta" alignment="CENTER" GridPane.columnIndex="1">
-                <padding><Insets top="20" right="26" bottom="20" left="26" /></padding>
-                <VBox maxWidth="380" spacing="10">
-                    <Label fx:id="tituloAcceso" text="Registro de usuario" wrapText="true" />
-                    <Label fx:id="ayuda" text="Completa tus datos personales para darte de alta." wrapText="true" />
+            <!--
+              StackPane apila los paneles uno encima de otro en el mismo espacio.
+              Permite simular navegación por pestañas alternando las propiedades visible y managed desde Java.
+            -->
+            <StackPane VBox.vgrow="ALWAYS">
 
-                    <VBox spacing="4">
-                        <Label styleClass="etiquetaCampo" text="DNI / NIE" labelFor="$dni" />
-                        <TextField fx:id="dni" styleClass="campoAcceso" promptText="12345678A"/>
-                    </VBox>
+                <!-- SUBVISTA 1: Formulario para crear una nueva instancia (Oculta por defecto) -->
+                <!-- visible="false" la oculta visualmente; managed="false" evita que ocupe espacio en el layout -->
+                <VBox fx:id="panelNueva" managed="false" spacing="10"  visible="false">
+                    <ScrollPane fitToWidth="true" styleClass="detalleDesplazamiento" VBox.vgrow="ALWAYS">
+                        <VBox spacing="12" styleClass="tarjetaUsuario">
+                            <Label styleClass="tituloTarjeta" text="Datos de la solicitud" />
+                            <Label minHeight="-Infinity" styleClass="textoTarjeta" text="Los campos marcados con * son obligatorios." wrapText="true" />
 
-                    <VBox spacing="4">
-                        <Label styleClass="etiquetaCampo" text="Nombre" labelFor="$nombre" />
-                        <TextField fx:id="nombre" styleClass="campoAcceso" promptText="Introduce tu nombre" />
-                    </VBox>
+                            <Label styleClass="etiquetaCampo" text="Asunto *" />
+                            <TextField fx:id="asunto" promptText="Indica el motivo de tu solicitud" styleClass="campoAcceso" />
 
-                    <VBox spacing="4">
-                        <Label styleClass="etiquetaCampo" text="Correo electrónico" labelFor="$correo" />
-                        <TextField fx:id="correo" styleClass="campoAcceso" promptText="nombre@ejemplo.es" />
-                    </VBox>
+                            <Label styleClass="etiquetaCampo" text="Contenido *" />
+                            <!-- VBox.vgrow="ALWAYS" permite que el área de texto crezca si se redimensiona la ventana -->
+                            <TextArea fx:id="contenido" minHeight="100" prefRowCount="4" promptText="Explica los hechos y qué solicitas al Ayuntamiento." styleClass="campoAcceso" wrapText="true" VBox.vgrow="ALWAYS" />
 
-                    <VBox spacing="4">
-                        <Label styleClass="etiquetaCampo" text="Contraseña" labelFor="$contrasena" />
-                        <PasswordField fx:id="contrasena" styleClass="campoAcceso" promptText="Crea una contraseña" />
-                    </VBox>
+                            <!-- Desplegable (ChoiceBox) que se rellenará desde el controlador -->
+                            <Label styleClass="etiquetaCampo" text="Departamentos *" />
 
-                    <Button fx:id="sesion" styleClass="botonPrincipal" text="Registrarse" maxWidth="Infinity" defaultButton="true" onAction="#registrarse" />
+                            <VBox fx:id="departamentosContainer" spacing="8" />
 
-                    <HBox alignment="CENTER" spacing="8">
-                        <Label styleClass="etiquetaCampo" text="¿Ya tienes cuenta?" />
-                        <Button fx:id="btnIniciarSesion" styleClass="botonSecundario" text="Iniciar sesión" onAction="#abrirSesion" />
-                    </HBox>
-                    <Label fx:id="mensaje" styleClass="mensajeAcceso" wrapText="true" visible="false" managed="false" />
+                            <!-- Etiqueta oculta destinada a mostrar mensajes de validación o error al usuario -->
+                            <Label minHeight="-Infinity" fx:id="mensajeInstancia" managed="false" styleClass="mensajeAcceso" visible="false" wrapText="true" />
+
+                            <!-- Botonera de acción del formulario -->
+                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                <Button fx:id="sesion" onAction="#crearInstancia" text="Crear instancia" />
+                            </HBox></VBox>
+                    </ScrollPane>
+
                 </VBox>
-            </VBox>
-        </GridPane>
+
+                <!-- SUBVISTA 2: Listado/seguimiento de instancias (Visible por defecto al entrar) -->
+                <VBox fx:id="panelInstancias"
+                      spacing="14"
+                      styleClass="tarjetaUsuario">
+
+                    <HBox minHeight="-Infinity" alignment="CENTER_LEFT" spacing="12">
+                        <Label styleClass="resumenListado" text="Selecciona una solicitud para consultar su seguimiento." wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                        <Button minHeight="-Infinity" minWidth="-Infinity" fx:id="botonDetalle" text="Ver detalles" onAction="#abrirDetalleSeleccionado" styleClass="botonPrimario" />
+                    </HBox>
+                    <ScrollPane fitToWidth="true" minHeight="0" styleClass="detalleDesplazamiento" VBox.vgrow="ALWAYS">
+                        <VBox spacing="14">
+                            <Label styleClass="etiquetaCampo" text="Departamento" />
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+
+                                <ComboBox fx:id="filtroDepartamento"
+                                          minWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="campoAcceso"
+                                          promptText="Todos los departamentos" />
+
+                                <Button minWidth="-Infinity" styleClass="botonSecundario" text="Mostrar todas"
+                                        onAction="#mostrarTodasInstancias" />
+                            </HBox>
+
+                            <Label fx:id="numeroSolicitudes" styleClass="resumenListado" text="Solicitudes enviadas: 0" />
+                            <ComboBox fx:id="filtroEstado" promptText="Todos los estados" styleClass="campoAcceso" />
+                            <Label fx:id="errorListado" managed="false" visible="false" styleClass="mensajeAcceso" wrapText="true" />
+                            <Label fx:id="confirmacionInstancia" managed="false" visible="false" styleClass="textoTarjeta" wrapText="true" />
+                            <TableView fx:id="tablaInstancias" minHeight="120" prefHeight="240" VBox.vgrow="ALWAYS">
+                                <columns>
+                                    <TableColumn fx:id="columnaNumeroRegistro"
+                                                 text="N.º de registro"
+                                                 prefWidth="180" />
+                                    <TableColumn fx:id="columnaFecha"
+                                                 text="Fecha de presentación"
+                                                 prefWidth="180" />
+                                    <TableColumn fx:id="columnaAsunto"
+                                                 text="Asunto"
+                                                 prefWidth="300" />
+                                </columns>
+                            </TableView>
+                            <VBox fx:id="panelDetalle" visible="false" managed="false" spacing="8">
+                                <Label text="Detalle de la instancia" styleClass="tituloTarjeta" />
+                                <TextArea fx:id="textoDetalle" editable="false" wrapText="true" prefRowCount="4" styleClass="campoAcceso" />
+                                <HBox spacing="10">
+                                    <Button text="Cerrar detalle" onAction="#cerrarDetalleInstancia" styleClass="botonSecundario" />
+                                    <Button text="Eliminar instancia" onAction="#eliminarInstanciaSeleccionada" styleClass="botonEliminar" />
+                                </HBox>
+                            </VBox>
+                        </VBox>
+                    </ScrollPane>
+                </VBox>
+
+                <!-- SUBVISTA 3: Datos del perfil del ciudadano (Oculta por defecto) -->
+                <VBox fx:id="panelPerfil"
+                      managed="false"
+                      spacing="14"
+
+                      visible="false">
+                    <ScrollPane fitToWidth="true" styleClass="detalleDesplazamiento" VBox.vgrow="ALWAYS">
+                        <VBox spacing="12" styleClass="tarjetaUsuario">
+
+                            <Label styleClass="tituloTarjeta" text="Datos personales" />
+
+                            <Label styleClass="etiquetaCampo" text="Nombre" />
+                            <TextField fx:id="campoNombrePerfil" styleClass="campoAcceso" />
+
+                            <Separator />
+
+                            <Label styleClass="etiquetaCampo" text="Correo electrónico" />
+                            <TextField fx:id="campoCorreoPerfil" styleClass="campoAcceso" />
+
+                            <Separator />
+
+                            <Label styleClass="etiquetaCampo" text="DNI / NIE" />
+                            <Label minHeight="-Infinity" fx:id="dniUsuario"
+                                   styleClass="textoTarjeta"
+                                   text="Documento del usuario"
+                                   wrapText="true" />
+
+                            <Button styleClass="botonPrimario" text="Guardar cambios"
+                                    onAction="#actualizarPerfil" />
+
+                            <Label minHeight="-Infinity" fx:id="mensajePerfil"
+                                   managed="false"
+                                   styleClass="mensajeAcceso"
+                                   visible="false"
+                                   wrapText="true" /></VBox>
+                    </ScrollPane>
+                </VBox>
+
+            </StackPane>
+        </VBox>
     </center>
 </BorderPane>

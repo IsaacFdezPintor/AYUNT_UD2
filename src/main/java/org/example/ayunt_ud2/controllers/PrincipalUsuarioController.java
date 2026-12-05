@@ -20,10 +20,10 @@ import org.example.ayunt_ud2.model.DAO.UsuarioDAO;
 import org.example.ayunt_ud2.model.entity.*;
 import org.example.ayunt_ud2.utils.utils;
 
-// Controlador de la pantalla principal del usuario ciudadano.
+/**
+ * Controla los eventos y la presentación de la vista PrincipalUsuario.
+ */
 public class PrincipalUsuarioController {
-
-    // Campos Usados
     @FXML private Label saludo;
     @FXML private TextField campoNombrePerfil;
     @FXML private TextField campoCorreoPerfil;
@@ -35,43 +35,30 @@ public class PrincipalUsuarioController {
     @FXML private Label errorListado;
     @FXML private Label mensajePerfil;
     @FXML private Label numeroSolicitudes;
-
-    // Paneles que se muestran al elegir una sección del menú.
     @FXML private VBox panelNueva;
     @FXML private VBox panelInstancias;
     @FXML private VBox panelDetalle;
     @FXML private TextArea textoDetalle;
     @FXML private VBox panelPerfil;
-
-    // Contenedor de las casillas de departamentos.
     @FXML private VBox departamentosContainer;
-
-    // Botones del menú.
     @FXML private Button botonNueva;
     @FXML private Button botonInstancias;
     @FXML private Button botonPerfil;
-
-    // Campos del formulario para crear una instancia.
     @FXML private TextField asunto;
     @FXML private TextArea contenido;
-
-    // Tabla de instancias y sus columnas.
     @FXML private TableView<Instancia> tablaInstancias;
     @FXML private TableColumn<Instancia, Integer> columnaNumeroRegistro;
     @FXML private TableColumn<Instancia, LocalDate> columnaFecha;
     @FXML private TableColumn<Instancia, String> columnaAsunto;
-
-
-    // Desplegable que filtra las instancias por un departamento.
     @FXML private ComboBox<Departamento> filtroDepartamento;
-
-    // Desplegable que filtra las instancias por estado.
     @FXML private ComboBox<Estado> filtroEstado;
 
-    // Usuario recibido desde la pantalla de inicio de sesión.
     private Usuario usuarioActual;
 
-    // Método que JavaFX ejecuta al cargar el FXML.
+    /**
+     * Configura los controles y los datos iniciales de la vista tras cargar el FXML.
+     * @throws SQLException si falla el acceso o la operación en la base de datos
+     */
     @FXML
     private void initialize() throws SQLException {
         configurarTabla();
@@ -80,7 +67,10 @@ public class PrincipalUsuarioController {
         filtroEstado.setOnAction(event -> cargarInstanciasUsuario());
     }
 
-    // Recibe y guarda el usuario que ha iniciado sesión.
+    /**
+     * Establece el usuario autenticado y carga su perfil y sus solicitudes.
+     * @param usuario usuario cuyos datos se utilizan en la operación
+     */
     public void mostrarUsuario(Usuario usuario) {
         if (usuario == null) {
             return;
@@ -88,7 +78,6 @@ public class PrincipalUsuarioController {
 
         usuarioActual = usuario;
 
-        // Rellena el saludo y los datos del perfil.
         saludo.setText("Bienvenido, " + usuario.getNombre());
         campoNombrePerfil.setText(usuario.getNombre());
         campoCorreoPerfil.setText(usuario.getEmail());
@@ -97,11 +86,16 @@ public class PrincipalUsuarioController {
         abrirInstancias();
     }
 
-    // Muestra un panel y actualiza el título y la descripción de la sección.
+    /**
+     * Muestra el panel elegido y actualiza la navegación y los encabezados de la sección.
+     * @param panelActivo panel que debe quedar visible
+     * @param botonActivo botón de navegación que se resalta
+     * @param titulo encabezado de la sección que se muestra
+     * @param descripcion texto explicativo de la sección
+     */
     private void mostrarSeccion(VBox panelActivo, Button botonActivo, String titulo, String descripcion) {
         VBox[] paneles = {panelNueva, panelInstancias, panelPerfil};
 
-        // Hace visible únicamente el panel elegido.
         for (VBox panel : paneles) {
             boolean activo = panel == panelActivo;
             panel.setVisible(activo);
@@ -114,41 +108,37 @@ public class PrincipalUsuarioController {
                 botonPerfil
         };
 
-        // Quita el estilo activo de todos los botones.
         for (Button boton : botones) {
             boton.getStyleClass().remove("opcionActiva");
         }
 
-        // Marca como activo el botón de la sección actual.
         botonActivo.getStyleClass().add("opcionActiva");
 
         tituloSeccion.setText(titulo);
         descripcionSeccion.setText(descripcion);
     }
 
-    // Indica qué propiedad del objeto Instancia muestra cada columna.
+    /**
+     * Enlaza las columnas con los datos de las solicitudes y configura la consulta de detalles.
+     */
     private void configurarTabla() {
         tablaInstancias.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        // Para cada instancia de la tabla, toma su número de registro y lo muestra en la columnaNumeroRegistro.
         columnaNumeroRegistro.setCellValueFactory(fila ->
                 new ReadOnlyObjectWrapper<>(
                         fila.getValue().getNumero_registro()
                 )
         );
 
-        // Para cada instancia de la tabla, toma su fecha y lo muestra en la columnafecha.
         columnaFecha.setCellValueFactory(fila ->
                 new ReadOnlyObjectWrapper<>(fila.getValue().getF_Presentada()
                 )
         );
 
-        // Para cada instancia, toma su asunto y lo muestra en la columnaAsunto.
         columnaAsunto.setCellValueFactory(fila ->
                 new ReadOnlyStringWrapper(fila.getValue().getAsunto()
                 )
         );
 
-        // Muestra los detalles de la fila seleccionada debajo de la tabla.
         tablaInstancias.getSelectionModel()
                 .selectedItemProperty()
                 .addListener((observable, anterior, seleccionada) -> {
@@ -167,7 +157,10 @@ public class PrincipalUsuarioController {
                 });
     }
 
-    // Devuelve una lista con los departamentos cuyas casillas están marcadas.
+    /**
+     * Recoge los departamentos cuyas casillas están marcadas.
+     * @return registros encontrados; una lista vacía si no hay resultados
+     */
     private List<Departamento> obtenerDepartamentosSeleccionados() {
         List<Departamento> seleccionados = new ArrayList<>();
 
@@ -180,7 +173,9 @@ public class PrincipalUsuarioController {
         return seleccionados;
     }
 
-    // Carga las instancias del usuario, aplicando el filtro si se ha elegido uno.
+    /**
+     * Carga las solicitudes del usuario autenticado combinando los filtros de departamento y estado.
+     */
     private void cargarInstanciasUsuario() {
         cerrarDetalleInstancia();
 
@@ -210,7 +205,9 @@ public class PrincipalUsuarioController {
         }
     }
 
-    // Quita el filtro y vuelve a mostrar todas las instancias del usuario.
+    /**
+     * Quita los filtros de departamento y estado y recarga todas las solicitudes del usuario.
+     */
     @FXML
     private void mostrarTodasInstancias() {
         filtroDepartamento.setValue(null);
@@ -218,7 +215,9 @@ public class PrincipalUsuarioController {
         cargarInstanciasUsuario();
     }
 
-    // Valida los datos y guarda una instancia dirigida a los departamentos marcados.
+    /**
+     * Valida y registra una solicitud y la asigna a los departamentos seleccionados.
+     */
     @FXML
     private void crearInstancia() {
         String asuntoIntroducido = asunto.getText().trim();
@@ -235,10 +234,8 @@ public class PrincipalUsuarioController {
                 return;
             }
 
-            // Construye la instancia asociándola al usuario conectado.
             Instancia instanciaNueva = new Instancia(LocalDate.now(), asuntoIntroducido, contenidoIntroducido, usuarioActual);
 
-            // Guarda la instancia y obtiene su número de registro.
             if (!instanciaDAO.save(instanciaNueva)) {
                 utils.mostrarMensaje(mensajeInstancia, "No se pudo guardar la instancia.");
                 return;
@@ -264,7 +261,14 @@ public class PrincipalUsuarioController {
         utils.mostrarMensaje(confirmacionInstancia, "Instancia registrada correctamente.");
     }
 
-    // Comprueba que los campos obligatorios estén completos y que no se repita el asunto.
+    /**
+     * Valida los campos obligatorios y los duplicados antes de guardar el formulario.
+     * @param asuntoTexto asunto introducido en el formulario
+     * @param contenidoTexto descripción de los hechos y de lo solicitado al Ayuntamiento
+     * @param instancias solicitudes existentes utilizadas para validar el formulario
+     * @param departamentos departamentos seleccionados como destinatarios de la solicitud
+     * @return true si los datos son válidos; false si alguna validación falla
+     */
     private boolean validarFormulario(String asuntoTexto, String contenidoTexto, List<Instancia> instancias, List<Departamento> departamentos) {
         if (asuntoTexto.isBlank()) {
             utils.mostrarMensaje(
@@ -307,7 +311,9 @@ public class PrincipalUsuarioController {
         return true;
     }
 
-    // Desmarca todas las casillas de departamentos.
+    /**
+     * Desmarca las casillas de departamentos del formulario de solicitud.
+     */
     private void limpiarDepartamentosSeleccionados() {
         for (Node nodo : departamentosContainer.getChildren()) {
             if (nodo instanceof CheckBox casilla) {
@@ -316,7 +322,9 @@ public class PrincipalUsuarioController {
         }
     }
 
-    // Muestra el formulario para crear una instancia.
+    /**
+     * Muestra el formulario para crear una solicitud.
+     */
     @FXML
     private void abrirNueva() {
         mostrarSeccion(
@@ -327,7 +335,9 @@ public class PrincipalUsuarioController {
         );
     }
 
-    // Muestra la tabla de instancias y vuelve a cargar sus datos.
+    /**
+     * Muestra el listado de solicitudes y actualiza sus datos.
+     */
     @FXML
     private void abrirInstancias() {
         confirmacionInstancia.setVisible(false);
@@ -342,7 +352,9 @@ public class PrincipalUsuarioController {
         cargarInstanciasUsuario();
     }
 
-    // Muestra el perfil del usuario.
+    /**
+     * Muestra los datos personales del usuario actual.
+     */
     @FXML
     private void abrirPerfil() {
         mostrarSeccion(
@@ -354,13 +366,20 @@ public class PrincipalUsuarioController {
     }
 
 
-    // Cierra la sesión y vuelve a la pantalla de inicio.
+    /**
+     * Regresa al inicio y descarta los datos de la sesión actual.
+     * @param evento evento que origina la acción
+     * @throws IOException si no se puede cargar el recurso de la vista
+     */
     @FXML
     private void cerrarSesion(ActionEvent evento) throws IOException {
         utils.abrirVista(evento, "inicio.fxml");
     }
 
-    // Valida y guarda los cambios del perfil.
+    /**
+     * Valida y guarda el nombre y el correo electrónico del usuario.
+     * @throws SQLException si falla el acceso o la operación en la base de datos
+     */
     @FXML
     private void actualizarPerfil() throws SQLException {
         UsuarioDAO usuarioDAO = new UsuarioDAO();
@@ -422,7 +441,10 @@ public class PrincipalUsuarioController {
         }
     }
 
-    // Carga los departamentos y crea una casilla para cada uno.
+    /**
+     * Carga los departamentos y configura las casillas y el selector de filtro.
+     * @throws SQLException si falla el acceso o la operación en la base de datos
+     */
     private void cargarDepartamentos() throws SQLException {
         DepartamentoDAO departamentoDAO = new DepartamentoDAO();
         List<Departamento> departamentos = departamentoDAO.getAll();
@@ -435,28 +457,40 @@ public class PrincipalUsuarioController {
             departamentosContainer.getChildren().add(casilla);
         }
 
-        // Añade los departamentos al desplegable de filtro.
         filtroDepartamento.getItems().setAll(departamentos);
 
-        // Hace que el desplegable muestre el nombre del departamento.
         filtroDepartamento.setConverter(new StringConverter<>() {
+
+            /**
+             * Obtiene el nombre del departamento para mostrarlo en el selector.
+             * @param departamento departamento al que se aplica la operación
+             * @return nombre del departamento o una cadena vacía si no hay selección
+             */
             @Override
             public String toString(Departamento departamento) {
                 return departamento == null ? "" : departamento.getNombre();
             }
 
+            /**
+             * Devuelve nulo porque el selector de departamentos no admite entrada libre.
+             * @param texto texto utilizado en la operación
+             * @return null, ya que el selector no permite introducir valores nuevos
+             */
             @Override
             public Departamento fromString(String texto) {
                 return null;
             }
         });
 
-        // Al elegir un departamento, vuelve a cargar la tabla con ese filtro.
         filtroDepartamento.setOnAction(event -> cargarInstanciasUsuario());
     }
 
 
-    // Recibe la fila seleccionada de la tabla.
+    /**
+     * Consulta la gestión de la solicitud y muestra su estado y observaciones por departamento.
+     * @param instancia solicitud sobre la que se realiza la operación
+     * @throws SQLException si falla el acceso o la operación en la base de datos
+     */
     private void mostrarDetalleInstancia(Instancia instancia) throws SQLException {
 
         GestionaDAO gestionaDAO = new GestionaDAO();
@@ -490,11 +524,17 @@ public class PrincipalUsuarioController {
         panelDetalle.setVisible(true);
     }
 
+    /**
+     * Oculta el detalle y desmarca la solicitud seleccionada.
+     */
     @FXML
     private void cerrarDetalleInstancia() {
         tablaInstancias.getSelectionModel().clearSelection();
     }
 
+    /**
+     * Solicita la eliminación de la instancia seleccionada, si existe.
+     */
     @FXML
     private void eliminarInstanciaSeleccionada() {
         Instancia instancia = tablaInstancias.getSelectionModel().getSelectedItem();
@@ -503,6 +543,10 @@ public class PrincipalUsuarioController {
         }
     }
 
+    /**
+     * Pide confirmación y elimina la solicitud y sus asignaciones, actualizando el listado.
+     * @param instancia solicitud sobre la que se realiza la operación
+     */
     private void confirmarEliminacionInstancia(Instancia instancia) {
         ButtonType eliminar = new ButtonType("Eliminar");
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
@@ -528,6 +572,10 @@ public class PrincipalUsuarioController {
         utils.mostrarMensaje(errorListado, "No se pudo eliminar la instancia.");
     }
 
+    /**
+     * Elimina al usuario actual si no tiene instancias asociadas y cierra su sesión.
+     * @param evento evento que origina la acción
+     */
     @FXML
     private void eliminarPerfil(ActionEvent evento) {
         UsuarioDAO usuarioDAO = new UsuarioDAO();

@@ -73,6 +73,10 @@ public class ConnectionProperties implements Serializable {
     }
 
 
+    /**
+     * Obtiene la URL JDBC explícita o la construye a partir del servidor, puerto y base de datos.
+     * @return url de la entidad o configuración
+     */
     public String getURL() {
         if (url != null && !url.isBlank()) {
             return url.trim();

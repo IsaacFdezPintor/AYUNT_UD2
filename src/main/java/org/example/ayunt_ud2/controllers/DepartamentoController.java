@@ -21,7 +21,9 @@ import org.example.ayunt_ud2.model.entity.Departamento;
 import org.example.ayunt_ud2.utils.ContrasenaHash;
 import org.example.ayunt_ud2.utils.utils;
 
-// Controlador de la pantalla de acceso y registro de departamentos.
+/**
+ * Controla los eventos y la presentación de la vista Departamento.
+ */
 public class DepartamentoController {
     @FXML private Label institucion;
     @FXML private HBox cabecera;
@@ -29,7 +31,6 @@ public class DepartamentoController {
     @FXML private VBox presentacion;
     @FXML private VBox panelAcceso;
     @FXML private BorderPane pantalla;
-    // Campos y controles utilizados en el formulario.
     @FXML
     private TextField nombre;
     @FXML
@@ -50,28 +51,32 @@ public class DepartamentoController {
     private Button sesion;
     @FXML
     private Button registro;
+    private boolean esRegistro = false;
 
-    // Indica si el formulario está en modo de registro.
-    private boolean modoRegistro;
-
-
-    // Método que ejecuta el botón del formulario según el modo actual.
+    /**
+     * Envía el formulario de acceso o de registro según el modo seleccionado.
+     */
     @FXML
     private void enviarFormulario() {
-        if (modoRegistro) {
+        if (esRegistro) {
             registrarse();
         } else {
             iniciarSesion();
         }
     }
 
-    // Alterna entre el inicio de sesión y el registro.
+    /**
+     * Alterna entre registro e inicio de sesión y limpia los datos temporales.
+     */
     @FXML
     private void cambiarModo() {
-        modoRegistro = !modoRegistro;
+        if (esRegistro == true) {
+            esRegistro = false;
+        } else {
+            esRegistro = true;
+        }
         actualizarModo();
 
-        // Limpia la contraseña y el mensaje anterior, y devuelve el foco al nombre.
         contrasena.clear();
         mensaje.setText("");
         mensaje.setVisible(false);
@@ -79,54 +84,63 @@ public class DepartamentoController {
         nombre.requestFocus();
     }
 
-    // Configura los textos del formulario al cargar la pantalla.
+    /**
+     * Configura los controles y los datos iniciales de la vista tras cargar el FXML.
+     */
     @FXML
     private void initialize() {
         actualizarModo();
     }
 
-    // Cambia los textos y los botones según el modo actual.
+    /**
+     * Adapta los textos y botones al modo de acceso o de registro elegido.
+     */
     private void actualizarModo() {
-        titulo.setText(modoRegistro ? "Registra tu departamento" : "Área de departamentos");
-        descripcion.setText(modoRegistro ? "Crea el acceso de tu departamento para gestionar las instancias y atender las solicitudes ciudadanas." : "Accede al área de tu departamento para gestionar las instancias y atender las solicitudes ciudadanas.");
-        tituloAcceso.setText(modoRegistro ? "Registro de departamento" : "Iniciar sesión");
-        ayuda.setText(modoRegistro
-                ? "Introduce el nombre de tu departamento y crea una contraseña."
-                : "Introduce los datos de acceso de tu departamento.");
-        contrasena.setPromptText(modoRegistro ? "Crea una contraseña" : "Introduce tu contraseña");
-        sesion.setText(modoRegistro ? "Registrar departamento" : "Iniciar sesión");
-        preguntaModo.setText(modoRegistro ? "¿Tienes cuenta?" : "¿Todavía no tiene cuenta?");
-        registro.setText(modoRegistro ? "Iniciar sesión" : "Registrar");
+        if (esRegistro == true) {
+            titulo.setText("Registra tu departamento");
+            descripcion.setText("Crea el acceso de tu departamento para gestionar las instancias y atender las solicitudes ciudadanas.");
+            tituloAcceso.setText("Registro de departamento");
+            ayuda.setText("Introduce el nombre de tu departamento y crea una contraseña.");
+            contrasena.setPromptText("Crea una contraseña");
+            sesion.setText("Registrar departamento");
+            preguntaModo.setText("¿Tienes cuenta?");
+            registro.setText("Iniciar sesión");
+        } else {
+            titulo.setText("Área de departamentos");
+            descripcion.setText("Accede al área de tu departamento para gestionar las instancias y atender las solicitudes ciudadanas.");
+            tituloAcceso.setText("Iniciar sesión");
+            ayuda.setText("Introduce los datos de acceso de tu departamento.");
+            contrasena.setPromptText("Introduce tu contraseña");
+            sesion.setText("Iniciar sesión");
+            preguntaModo.setText("¿Todavía no tiene cuenta?");
+            registro.setText("Registrar");
+        }
     }
 
-    // Registra un departamento con los datos escritos en el formulario.
+    /**
+     * Valida los datos del formulario y registra una cuenta nueva.
+     */
     @FXML
     private void registrarse() {
-        // Lee el nombre y la contraseña escritos en el formulario.
         String nombreIntroducido = nombre.getText().trim();
         String passwordIntroducida = contrasena.getText();
         if (!verificarFormulario(nombreIntroducido, passwordIntroducida, List.of())) {
             return;
         }
         try {
-            // Obtiene los departamentos guardados para comprobar si el nombre ya existe.
             DepartamentoDAO departamentoDAO = new DepartamentoDAO();
             List<Departamento> departamentos = departamentoDAO.getAll();
 
-            // Termina el registro si los datos no son válidos o el nombre ya está registrado.
             if (!verificarFormulario(nombreIntroducido, passwordIntroducida, departamentos)) {
                 return;
             }
 
-            // Crea el objeto con los datos del nuevo departamento.
             Departamento departamentoNuevo = new Departamento(1, nombreIntroducido, passwordIntroducida);
 
-            // Guarda el departamento y muestra un mensaje si falla el registro.
             if (!departamentoDAO.save(departamentoNuevo)) {
                 utils.mostrarMensaje(mensaje, "No se pudo completar el registro.");
                 return;
             }
-
             utils.mostrarMensaje(mensaje, "Departamento registrado correctamente.");
         } catch (SQLException e) {
             e.printStackTrace();
@@ -134,22 +148,19 @@ public class DepartamentoController {
         }
     }
 
-    // Comprueba los datos de acceso del departamento.
+    /**
+     * Valida las credenciales y abre el área personal cuando la autenticación es correcta.
+     */
     private void iniciarSesion() {
-        // Lee el nombre y la contraseña escritos en el formulario.
         String nombreIntroducido = nombre.getText().trim();
         String passwordIntroducida = contrasena.getText();
         DepartamentoDAO departamentoDA0 = new DepartamentoDAO();
         try {
-            // Obtiene los departamentos guardados en la base de datos.
             List<Departamento> departamentos = departamentoDA0.getAll();
-            // Comprueba que se hayan introducido el nombre y la contraseña.
             if (!verificarFormulario(nombreIntroducido, passwordIntroducida, departamentos)) {
                 return;
             }
-            // Recorre la lista para encontrar un departamento con esos datos de acceso.
             for (Departamento departamento : departamentos) {
-                // Compara los nombres sin distinguir mayúsculas y minúsculas.
                 boolean nombreCoincide = nombreIntroducido.equalsIgnoreCase(departamento.getNombre());
 
                 if (nombreCoincide && ContrasenaHash.verificar(passwordIntroducida, departamento.getContrasena())) {
@@ -157,19 +168,20 @@ public class DepartamentoController {
                     return;
                 }
             }
-            // Se muestra si ningún departamento coincide con los datos introducidos.
             utils.mostrarMensaje(mensaje, "Correo o contraseña incorrectos.");
 
         } catch (IOException | SQLException e) {
-            // Ocurre si hay un problema al consultar la base de datos.
             e.printStackTrace();
             utils.mostrarMensaje(mensaje, "Estamos teniendo problemas tecnicos. Prueba dentro de unos minutos");
             System.out.println("No se pudo abrir tu área personal. Inténtalo de nuevo.");
         }
     }
 
-
-    // Abre la pantalla principal y entrega el departamento autenticado.
+    /**
+     * Carga el área personal y entrega al controlador la cuenta autenticada.
+     * @param departamento departamento al que se aplica la operación
+     * @throws IOException si no se puede cargar el recurso de la vista
+     */
     private void abrirPrincipal(Departamento departamento) throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource(
                 "/org/example/ayunt_ud2/principalDepartamentos.fxml"));
@@ -180,7 +192,12 @@ public class DepartamentoController {
         nombre.getScene().setRoot(vista);
     }
 
-    // Comprueba que se hayan rellenado los campos y valida la contraseña al registrarse.
+    /**
+     * Comprueba que los datos de acceso o registro cumplan las validaciones del formulario.
+     * @param nombreTexto nombre texto utilizado en la operación
+     * @param passwordTexto contraseña utilizada en la operación
+     * @return true si los datos son válidos; false si alguna validación falla
+     */
     private boolean verificarFormulario(String nombreTexto, String passwordTexto, List<Departamento> departamentos) {
         if (nombreTexto.isBlank()) {
             utils.mostrarMensaje(mensaje, "Introduce tu nombre de departamento");
@@ -193,14 +210,14 @@ public class DepartamentoController {
             contrasena.requestFocus();
             return false;
         }
-        // Exige al menos 8 caracteres, una mayúscula y un número durante el registro.
-        if (modoRegistro && !passwordTexto.matches("^(?=.*[A-Z])(?=.*[0-9]).{8,}$")) {
+
+        if (esRegistro && !passwordTexto.matches("^(?=.*[A-Z])(?=.*[0-9]).{8,}$")) {
             utils.mostrarMensaje(mensaje, "La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.");
             contrasena.requestFocus();
             return false;
         }
-        // Si esta en modoResgitro recorrerá la lista de Departamentos , para ver si ya existe
-        if (modoRegistro) {
+
+        if (esRegistro) {
             for (Departamento departamento : departamentos) {
                 if (nombreTexto.equalsIgnoreCase(departamento.getNombre())) {
                     utils.mostrarMensaje(mensaje, "Ya existe ese departamento");
@@ -212,8 +229,11 @@ public class DepartamentoController {
         return true;
     }
 
-
-    // Método ejecutado al pulsar el botón para volver a la pantalla inicial.
+    /**
+     * Abre la pantalla inicial de la sede electrónica.
+     * @param evento evento que origina la acción
+     * @throws IOException si no se puede cargar el recurso de la vista
+     */
     @FXML
     private void volverInicio(ActionEvent evento) throws IOException {
         utils.abrirVista(evento, "inicio.fxml");

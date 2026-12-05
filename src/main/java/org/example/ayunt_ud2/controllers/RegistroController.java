@@ -16,9 +16,10 @@ import org.example.ayunt_ud2.model.DAO.UsuarioDAO;
 import org.example.ayunt_ud2.model.entity.Usuario;
 import org.example.ayunt_ud2.utils.utils;
 
+/**
+ * Controla los eventos y la presentación de la vista Registro.
+ */
 public class RegistroController {
-
-    // Campos usados
     @FXML private TextField dni;
     @FXML private TextField nombre;
     @FXML private TextField correo;
@@ -27,36 +28,32 @@ public class RegistroController {
 
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
 
-    // Método que se ejecuta al pulsar el botón de registro.
+    /**
+     * Valida los datos del formulario y registra una cuenta nueva.
+     * @throws SQLException si falla el acceso o la operación en la base de datos
+     */
     @FXML
     private void registrarse() throws SQLException {
-
-        // Lee los valores escritos en el formulario.
         String dniIntroducido = dni.getText().trim();
         String nombreIntroducido = nombre.getText().trim();
         String emailIntroducido = correo.getText().trim();
         String passwordIntroducida = contrasena.getText();
 
-        // Obtiene los usuarios existentes para comprobar si el DNI ya está registrado.
         List<Usuario> usuarios = usuarioDAO.getAll();
 
-        // Si un dato no es válido, devuelve False , si no devuleve True y continua ejecutandose
         if (!validarFormulario( dniIntroducido,  nombreIntroducido, emailIntroducido, passwordIntroducida, usuarios
         )) {
             return;
         }
 
-        // Crea el objeto con los datos del nuevo usuario.
         Usuario usuarioNuevo = new Usuario(dniIntroducido, nombreIntroducido, emailIntroducido, passwordIntroducida);
 
-        // Guarda el usuario. El DAO se encarga de insertar sus datos.
         if (!usuarioDAO.save(usuarioNuevo)) {
             utils.mostrarMensaje(mensaje,"Estamos teniendo problemas tecnicos. Prueba dentro de unos minutos");
             System.out.println("No se pudo completar el registro.");
             return;
         }
 
-        // Si se guardó correctamente, abre la pantalla principal y le pasa el objeto del usuario recién registrado.
         try {
             abrirPrincipal(usuarioNuevo);
         } catch (IOException e) {
@@ -66,28 +63,42 @@ public class RegistroController {
         }
     }
 
-    // Abre la pantalla inicial cuando se pulsa el botón correspondiente.
+    /**
+     * Abre la pantalla inicial de la sede electrónica.
+     * @param evento evento que origina la acción
+     * @throws IOException si no se puede cargar el recurso de la vista
+     */
     @FXML
     private void volverInicio(ActionEvent evento) throws IOException {
         utils.abrirVista(evento, "inicio.fxml");
     }
 
-    // Abre la pantalla de inicio de sesión.
+    /**
+     * Abre el formulario de inicio de sesión ciudadano.
+     * @param evento evento que origina la acción
+     * @throws IOException si no se puede cargar el recurso de la vista
+     */
     @FXML
     private void abrirSesion(ActionEvent evento) throws IOException {
         utils.abrirVista(evento, "InicioSesion.fxml");
     }
 
-    // Comprueba los campos antes de permitir el registro.
+    /**
+     * Valida los campos obligatorios y los duplicados antes de guardar el formulario.
+     * @param dniTexto dni texto utilizado en la operación
+     * @param nombreTexto nombre texto utilizado en la operación
+     * @param emailTexto email texto utilizado en la operación
+     * @param passwordTexto contraseña utilizada en la operación
+     * @param usuarios usuarios registrados utilizados para validar duplicados
+     * @return true si los datos son válidos; false si alguna validación falla
+     */
     private boolean validarFormulario(String dniTexto, String nombreTexto, String emailTexto, String passwordTexto, List<Usuario> usuarios) {
-        // Comprueba que se haya escrito un DNI.Si es false pone el foco en el campo
         if (dniTexto.isBlank()) {
             utils.mostrarMensaje(mensaje,"Introduce tu DNI.");
             dni.requestFocus();
             return false;
         }
 
-        // Comprueba el formato del DNI .Si es false pone el foco en el campo
         if (!dniTexto.toUpperCase()
                 .matches("^[0-9]{8}[TRWAGMYFPDXBNJZSQVHLCKE]$")) {
             utils.mostrarMensaje(mensaje,"Introduce un DNI válido.");
@@ -95,7 +106,6 @@ public class RegistroController {
             return false;
         }
 
-        // Busca si ya existe un usuario registrado con ese DNI.Si es false pone el foco en el campo
         for (Usuario usuario : usuarios) {
             if (dniTexto.equalsIgnoreCase(usuario.getDNI())) {
                 utils.mostrarMensaje(mensaje,"Ya existe un usuario con ese DNI.");
@@ -104,27 +114,23 @@ public class RegistroController {
             }
         }
 
-        // Comprueba que se haya escrito un nombre.Si es false pone el foco en el campo
         if (nombreTexto.isBlank()) {
             utils.mostrarMensaje(mensaje,"Introduce tu nombre.");
             nombre.requestFocus();
             return false;
         }
 
-        // Comprueba que se haya escrito un correo.Si es false pone el foco en el campo
         if (emailTexto.isBlank()) {
             utils.mostrarMensaje(mensaje,"Introduce tu correo electrónico.");
             correo.requestFocus();
             return false;
         }
 
-        // Comprueba que el correo tenga un formato válido.Si es false pone el foco en el campo
         if (!emailTexto.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
             utils.mostrarMensaje(mensaje,"Introduce un correo electrónico válido.");
             correo.requestFocus();
             return false;
         }
-        // Busca si ya existe un correo registrado con ese email .Si es false pone el foco en el campo
         for (Usuario usuario : usuarios) {
             if (emailTexto.equalsIgnoreCase(usuario.getEmail())) {
                 utils.mostrarMensaje(mensaje,"Ya existe un usuario con ese email.");
@@ -133,25 +139,26 @@ public class RegistroController {
             }
         }
 
-        // Comprueba que se haya escrito una contraseña.Si es false pone el foco en el campo
         if (passwordTexto.isEmpty()) {
             utils.mostrarMensaje(mensaje,"Introduce tu contraseña.");
             contrasena.requestFocus();
             return false;
         }
 
-        // Exige al menos 8 caracteres, una mayúscula y un número.Si es false pone el foco en el campo
         if (!passwordTexto.matches("^(?=.*[A-Z])(?=.*[0-9]).{8,}$")) {
             utils.mostrarMensaje(mensaje,"La contraseña debe tener al menos 8 caracteres una mayúscula y un número.");
             contrasena.requestFocus();
             return false;
         }
 
-        // Devuelve true solo si todas las validaciones han sido correctas.
         return true;
     }
 
-    // Carga la vista principal y le entrega el usuario registrado.
+    /**
+     * Carga el área personal y entrega al controlador la cuenta autenticada.
+     * @param usuario usuario cuyos datos se utilizan en la operación
+     * @throws IOException si no se puede cargar el recurso de la vista
+     */
     private void abrirPrincipal(Usuario usuario) throws IOException {
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource(
@@ -159,14 +166,9 @@ public class RegistroController {
                 )
         );
 
-        // Carga el FXML y obtiene su controlador.
         Parent vista = loader.load();
         PrincipalUsuarioController controller = loader.getController();
-
-        // Pasa el usuario al controlador de la pantalla principal.
         controller.mostrarUsuario(usuario);
-
-        // Limpia los campos de acceso y cambia la vista actual.
         contrasena.clear();
         correo.getScene().setRoot(vista);
     }

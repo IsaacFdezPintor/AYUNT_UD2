@@ -11,32 +11,29 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-// Gestiona la consulta y el registro de departamentos en la base de datos.
+/**
+ * Gestiona la persistencia y las consultas de Departamento mediante JDBC.
+ */
 public class DepartamentoDAO {
-
-    // Obtiene todas las columnas de la tabla Departamento.
     private static final String SQL_GET_ALL = "SELECT * FROM Departamento";
-
-    // INSERT añade un departamento con su nombre y el hash de su contraseña.
     private static final String SQL_INSERT = "INSERT INTO Departamento (nombre,contrasena_hash) VALUES (?, ?)";
+    private static final String SQL_UPDATE = "UPDATE Departamento SET nombre = ?, contrasena_hash = ? WHERE id = ?";
+    private static final String SQL_DELETE = "DELETE FROM Departamento WHERE id = ?";
 
-    private ContrasenaHash PasswordUtil;
-
-    // Obtiene todos los departamentos guardados.
+    /**
+     * Consulta todos los registros de la tabla gestionada por este DAO.
+     * @return registros encontrados; una lista vacía si no hay resultados
+     * @throws SQLException si falla el acceso o la operación en la base de datos
+     */
     public List<Departamento> getAll() throws SQLException {
         List<Departamento> resultado = new ArrayList<>();
-
         try (Connection conn = ConnectionBD.getConnection()) {
-            // Devuelve una lista vacía si no se puede obtener la conexión.
             if (conn == null) {
                 return resultado;
             }
 
-            // Ejecuta el SELECT y recoge las filas en un ResultSet.
             try (PreparedStatement ps = conn.prepareStatement(SQL_GET_ALL);
                  ResultSet rs = ps.executeQuery()) {
-
-                // Recorre las filas y crea un Departamento con el ID, el nombre y el hash de cada una.
                 while (rs.next()) {
                     Departamento departamento = new Departamento(
                             rs.getInt("id"),
@@ -47,25 +44,24 @@ public class DepartamentoDAO {
                 }
             }
         }
-
         return resultado;
     }
 
-   // Guarda un departamento nuevo en la base de datos.
-   public boolean save (Departamento departamento) throws SQLException {
+    /**
+     * Inserta una entidad en la base de datos; las credenciales se guardan mediante hash.
+     * @param departamento departamento al que se aplica la operación
+     * @return true si la operación se completa; false si no se realiza
+     * @throws SQLException si falla el acceso o la operación en la base de datos
+     */
+    public boolean save (Departamento departamento) throws SQLException {
         Connection conn = ConnectionBD.getConnection();
-
-        // Devuelve false si no se puede obtener la conexión.
         if (conn == null) {
             return false;
         }
 
         try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT)) {
             ps.setString(1, departamento.getNombre());
-            // Calcula el hash de la contraseña y lo asigna al segundo parámetro.
-            ps.setString(2, PasswordUtil.hash(departamento.getContrasena()));
-
-            // Devuelve false si el INSERT no añade ninguna fila.
+            ps.setString(2, ContrasenaHash.hash(departamento.getContrasena()));
             if (ps.executeUpdate() == 0){
                 return false;
             }
@@ -73,14 +69,60 @@ public class DepartamentoDAO {
         return true;
     }
 
-    // TODO Actualizar Departamento
+    /**
+     * Actualiza el nombre del departamento y, si se proporciona, calcula el hash de su nueva contraseña.
+     * @param departamento departamento al que se aplica la operación
+     * @return true si la operación se completa; false si no se realiza
+     * @throws SQLException si falla el acceso o la operación en la base de datos
+     */
+    public boolean update(Departamento departamento) throws SQLException {
+        boolean cambiarContrasena = departamento.getContrasena() != null;
+        try (Connection conn = ConnectionBD.getConnection()) {
+            if (conn == null) {
+                return false;
+            }
 
-    // TODO Filtrar por Usuario
+            try (PreparedStatement ps = conn.prepareStatement(SQL_UPDATE)) {
+                ps.setString(1, departamento.getNombre());
+                if (cambiarContrasena) {
+                    ps.setString(2, ContrasenaHash.hash(departamento.getContrasena()));
+                    ps.setInt(3, departamento.getId());
+                } else {
+                    ps.setInt(2, departamento.getId());
+                }
+                return ps.executeUpdate() > 0;
+            }
+        }
+    }
 
-    // TODO Filtrar por Estado de la Instancia
-
-    //TODO Filtrar por fecha
-
-    //TODO Eliminar departamento
-
+    /**
+     * Elimina el departamento y sus asignaciones en una transacción, conservando las solicitudes.
+     * @param id identificador del departamento
+     * @return true si la operación se completa; false si no se realiza
+     * @throws SQLException si falla el acceso o la operación en la base de datos
+     */
+    public boolean delete(int id) throws SQLException {
+        try (Connection conn = ConnectionBD.getConnection()) {
+            if (conn == null) {
+                return false;
+            }
+            conn.setAutoCommit(false);
+            try (PreparedStatement ps = conn.prepareStatement(SQL_DELETE)) {
+                ps.setInt(1, id);
+                if (ps.executeUpdate() == 0) {
+                    conn.rollback();
+                    return false;
+                }
+                conn.commit();
+                return true;
+            } catch (SQLException e) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+                throw e;
+            }
+        }
+    }
 }

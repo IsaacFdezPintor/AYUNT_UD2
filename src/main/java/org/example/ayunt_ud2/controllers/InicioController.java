@@ -4,27 +4,38 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import org.example.ayunt_ud2.utils.utils;
 
-// Controlador de la pantalla de bienvenida.
+/**
+ * Controla los eventos y la presentación de la vista Inicio.
+ */
 public class InicioController {
 
-    // Método llamado por el botón de inicio de sesión .
+    /**
+     * Abre el formulario de inicio de sesión ciudadano.
+     * @param evento evento que origina la acción
+     * @throws IOException si no se puede cargar el recurso de la vista
+     */
     @FXML
     private void abrirSesion(ActionEvent evento) throws IOException {
-        // Abre la vista de inicio de sesión "InicioSesion.fxml"
         utils.abrirVista(evento, "InicioSesion.fxml");
     }
 
-    // Método llamado por el botón de registro del FXML.
+    /**
+     * Abre el formulario de registro ciudadano.
+     * @param evento evento que origina la acción
+     * @throws IOException si no se puede cargar el recurso de la vista
+     */
     @FXML
     private void abrirRegistro(ActionEvent evento) throws IOException {
-        // Abre la vista para registrar un usuario "registrar.fxml"
         utils.abrirVista(evento, "registrar.fxml");
     }
 
-    // Método llamado por el botón de acceso de departamentos del FXML.
+    /**
+     * Muestra el área de departamentos o la sección de datos del departamento actual.
+     * @param evento evento que origina la acción
+     * @throws IOException si no se puede cargar el recurso de la vista
+     */
     @FXML
     private void abrirDepartamento(ActionEvent evento) throws IOException {
-        // Abre la vista de acceso para los departamentos "departamento.fxml"
         utils.abrirVista(evento, "departamento.fxml");
     }
 }

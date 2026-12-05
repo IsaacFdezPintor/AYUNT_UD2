@@ -10,8 +10,15 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Contiene pruebas manuales de acceso a datos; su ejecución puede modificar la base de datos configurada.
+ */
 public class DaoInstanciaTest {
 
+    /**
+     * Ejecuta el punto de entrada de la aplicación o de la prueba manual del DAO.
+     * @param args argumentos de la línea de comandos
+     */
     public static void main(String[] args) {
         InstanciaDAO instanciaDAO = new InstanciaDAO();
         Usuario usuario = new Usuario("76","Isaac","o@o.com","1234");
