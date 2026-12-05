@@ -47,6 +47,7 @@ Puntos Realizados por Isaac
 - Creacion d emeotpodo crear intancia  y getall instancia e imprentarlo al controlador, 
 - Asignar n1 deparemno y nregistor a getsiona 
 - Base de datos embebida
+- Diagrama de entoidad y clses
 
 Puntos Realizados por Ana Belén:
 - Creación del boceto de las vistas.

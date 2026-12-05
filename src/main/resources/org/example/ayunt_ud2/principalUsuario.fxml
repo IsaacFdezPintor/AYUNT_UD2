@@ -68,7 +68,7 @@
 
                 <!-- SUBVISTA 1: Formulario para crear una nueva instancia (Oculta por defecto) -->
                 <!-- visible="false" la oculta visualmente; managed="false" evita que ocupe espacio en el layout -->
-                <VBox fx:id="panelNueva" managed="false" spacing="10" styleClass="tarjetaUsuario" visible="false">
+                <VBox fx:id="panelNueva" managed="false" spacing="10" styleClass="tarjeta, tarjetaInterior" visible="false">
                     <Label styleClass="tituloTarjeta" text="Datos de la solicitud" />
                     <Label styleClass="textoTarjeta" text="Los campos marcados con * son obligatorios." wrapText="true" />
 
@@ -89,28 +89,43 @@
 
                     <!-- Botonera de acción del formulario -->
                     <HBox alignment="CENTER_LEFT" spacing="12">
-                        <Button fx:id="sesion" onAction="#crearInstancia" text="Crear instancia" />
+                        <Button fx:id="sesion" styleClass="botonPrincipal" onAction="#crearInstancia" text="Crear instancia" />
                     </HBox>
-                    <Label styleClass="textoTarjeta" text="Puedes preparar y revisar la solicitud. Su presentación estará disponible próximamente." wrapText="true" />
                 </VBox>
 
                 <!-- SUBVISTA 2: Listado/seguimiento de instancias (Visible por defecto al entrar) -->
                 <VBox fx:id="panelInstancias"
                       spacing="14"
-                      styleClass="tarjetaUsuario">
+                      styleClass="tarjeta, tarjetaInterior">
 
                     <Label styleClass="tituloTarjeta"
                            text="Mis solicitudes"
                            wrapText="true" />
 
+                    <Label fx:id="confirmacionInstancia" styleClass="mensajeExito" wrapText="true"
+                           visible="false" managed="false" />
+                    <Label fx:id="errorListado" styleClass="mensajeAcceso" wrapText="true"
+                           visible="false" managed="false" />
+                    <Label fx:id="numeroSolicitudes" styleClass="textoTarjeta" wrapText="true" />
+
+
                     <HBox alignment="CENTER_LEFT" spacing="10">
-                        <Label text="Filtrar por departamento:" />
+                        <Label text="Filtrar por departamento:" styleClass="etiquetaCampo" />
 
                         <ComboBox fx:id="filtroDepartamento"
                                   prefWidth="250"
                                   promptText="Todos los departamentos" />
 
-                        <Button text="Mostrar todas"
+                    </HBox>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Filtrar por estado:" styleClass="etiquetaCampo" />
+
+                        <ComboBox fx:id="filtroEstado"
+                                  prefWidth="250"
+                                  promptText="Todos los estados" />
+
+                        <Button text="Mostrar todas" styleClass="botonSecundario"
                                 onAction="#mostrarTodasInstancias" />
                     </HBox>
 
@@ -118,22 +133,34 @@
                         <columns>
                             <TableColumn fx:id="columnaNumeroRegistro"
                                          text="N.º de registro"
-                                         prefWidth="180" />
+                                         prefWidth="140" maxWidth="160" />
                             <TableColumn fx:id="columnaFecha"
-                                         text="Fecha Registrado"
-                                         prefWidth="180" />
+                                         text="Fecha de registro"
+                                         prefWidth="140" maxWidth="160" />
                             <TableColumn fx:id="columnaAsunto"
                                          text="Asunto"
-                                         prefWidth="500" />
+                                         prefWidth="300" />
                         </columns>
                     </TableView>
+
+                    <VBox fx:id="panelDetalle" spacing="8" visible="false" managed="false">
+                        <Label text="Detalle de la instancia" styleClass="tituloTarjeta" />
+                        <TextArea fx:id="textoDetalle" editable="false" wrapText="true"
+                                  prefRowCount="10" minHeight="180" />
+                        <HBox spacing="10">
+                            <Button text="Cerrar detalles" styleClass="botonSecundario"
+                                    onAction="#cerrarDetalleInstancia" />
+                            <Button text="Eliminar instancia" styleClass="botonSecundario"
+                                    onAction="#eliminarInstanciaSeleccionada" />
+                        </HBox>
+                    </VBox>
                 </VBox>
 
                 <!-- SUBVISTA 3: Datos del perfil del ciudadano (Oculta por defecto) -->
                 <VBox fx:id="panelPerfil"
                       managed="false"
                       spacing="14"
-                      styleClass="tarjetaUsuario"
+                      styleClass="tarjeta, tarjetaInterior"
                       visible="false">
 
                     <Label styleClass="tituloTarjeta" text="Datos personales" />
@@ -154,8 +181,11 @@
                            text="Documento del usuario"
                            wrapText="true" />
 
-                    <Button text="Actualizar perfil"
+                    <Button text="Actualizar perfil" styleClass="botonPrincipal"
                             onAction="#actualizarPerfil" />
+
+                    <Button text="Borrar perfil" styleClass="botonPeligro"
+                            onAction="#eliminarPerfil" />
 
                     <Label fx:id="mensajePerfil"
                            managed="false"

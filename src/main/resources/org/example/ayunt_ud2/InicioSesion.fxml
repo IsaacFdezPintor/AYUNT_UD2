@@ -30,7 +30,7 @@
                 <Label fx:id="titulo" text="Tu Ayuntamiento, más cerca" wrapText="true" />
                 <Label fx:id="descripcion" maxWidth="460" text="Accede a tu cuenta para presentar instancias y consultar el estado de tus solicitudes." wrapText="true" />
             </VBox>
-            <VBox fx:id="panelAcceso" alignment="CENTER" GridPane.columnIndex="1">
+            <VBox fx:id="panelAcceso" styleClass="tarjeta" alignment="CENTER" GridPane.columnIndex="1">
                 <padding><Insets top="24" right="26" bottom="24" left="26" /></padding>
                 <VBox maxWidth="380" spacing="14">
                     <Label fx:id="tituloAcceso" text="Iniciar sesión" wrapText="true" />
@@ -43,7 +43,7 @@
                         <Label styleClass="etiquetaCampo" text="Contraseña" labelFor="$contrasena" />
                         <PasswordField fx:id="contrasena" styleClass="campoAcceso" promptText="Introduce tu contraseña" onAction="#iniciarSesion" />
                     </VBox>
-                    <Button fx:id="sesion" text="Iniciar sesión" maxWidth="Infinity" defaultButton="true" onAction="#iniciarSesion" />
+                    <Button fx:id="sesion" styleClass="botonPrincipal" text="Iniciar sesión" maxWidth="Infinity" defaultButton="true" onAction="#iniciarSesion" />
 
                     <HBox alignment="CENTER" spacing="8">
                         <Label styleClass="etiquetaCampo" text="¿No tienes cuenta?" />

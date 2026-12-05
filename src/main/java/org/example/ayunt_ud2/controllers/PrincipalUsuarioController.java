@@ -17,10 +17,7 @@ import org.example.ayunt_ud2.model.DAO.DepartamentoDAO;
 import org.example.ayunt_ud2.model.DAO.GestionaDAO;
 import org.example.ayunt_ud2.model.DAO.InstanciaDAO;
 import org.example.ayunt_ud2.model.DAO.UsuarioDAO;
-import org.example.ayunt_ud2.model.entity.Departamento;
-import org.example.ayunt_ud2.model.entity.Gestiona;
-import org.example.ayunt_ud2.model.entity.Instancia;
-import org.example.ayunt_ud2.model.entity.Usuario;
+import org.example.ayunt_ud2.model.entity.*;
 import org.example.ayunt_ud2.utils.utils;
 
 // Controlador de la pantalla principal del usuario ciudadano.
@@ -34,11 +31,16 @@ public class PrincipalUsuarioController {
     @FXML private Label tituloSeccion;
     @FXML private Label descripcionSeccion;
     @FXML private Label mensajeInstancia;
+    @FXML private Label confirmacionInstancia;
+    @FXML private Label errorListado;
     @FXML private Label mensajePerfil;
+    @FXML private Label numeroSolicitudes;
 
     // Paneles que se muestran al elegir una sección del menú.
     @FXML private VBox panelNueva;
     @FXML private VBox panelInstancias;
+    @FXML private VBox panelDetalle;
+    @FXML private TextArea textoDetalle;
     @FXML private VBox panelPerfil;
 
     // Contenedor de las casillas de departamentos.
@@ -63,6 +65,9 @@ public class PrincipalUsuarioController {
     // Desplegable que filtra las instancias por un departamento.
     @FXML private ComboBox<Departamento> filtroDepartamento;
 
+    // Desplegable que filtra las instancias por estado.
+    @FXML private ComboBox<Estado> filtroEstado;
+
     // Usuario recibido desde la pantalla de inicio de sesión.
     private Usuario usuarioActual;
 
@@ -71,9 +76,10 @@ public class PrincipalUsuarioController {
     private void initialize() throws SQLException {
         configurarTabla();
         cargarDepartamentos();
+        filtroEstado.getItems().setAll(Estado.values());
+        filtroEstado.setOnAction(event -> cargarInstanciasUsuario());
     }
 
-    //TODO Mostrar numero de solicitudes realizadas
     // Recibe y guarda el usuario que ha iniciado sesión.
     public void mostrarUsuario(Usuario usuario) {
         if (usuario == null) {
@@ -122,6 +128,7 @@ public class PrincipalUsuarioController {
 
     // Indica qué propiedad del objeto Instancia muestra cada columna.
     private void configurarTabla() {
+        tablaInstancias.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         // Para cada instancia de la tabla, toma su número de registro y lo muestra en la columnaNumeroRegistro.
         columnaNumeroRegistro.setCellValueFactory(fila ->
                 new ReadOnlyObjectWrapper<>(
@@ -141,17 +148,20 @@ public class PrincipalUsuarioController {
                 )
         );
 
-        // Activar el metodoDetalleInstacia cuando pulsemos una instancia
+        // Muestra los detalles de la fila seleccionada debajo de la tabla.
         tablaInstancias.getSelectionModel()
                 .selectedItemProperty()
                 .addListener((observable, anterior, seleccionada) -> {
+                    panelDetalle.setVisible(false);
+                    panelDetalle.setManaged(false);
                     if (seleccionada != null) {
+                        errorListado.setVisible(false);
+                        errorListado.setManaged(false);
                         try {
                             mostrarDetalleInstancia(seleccionada);
                         } catch (SQLException e) {
                             e.printStackTrace();
-                            new Alert(Alert.AlertType.ERROR, "No se pudo cargar el detalle de la instancia.")
-                                    .show();
+                            utils.mostrarMensaje(errorListado, "No se pudo cargar el detalle de la instancia.");
                         }
                     }
                 });
@@ -172,33 +182,39 @@ public class PrincipalUsuarioController {
 
     // Carga las instancias del usuario, aplicando el filtro si se ha elegido uno.
     private void cargarInstanciasUsuario() {
+        cerrarDetalleInstancia();
 
         try {
             InstanciaDAO instanciaDAO = new InstanciaDAO();
-            Departamento departamentoSeleccioando = filtroDepartamento.getValue();
+            Departamento departamento = filtroDepartamento.getValue();
+            Estado estado = filtroEstado.getValue();
 
             List<Instancia> instancias;
-
-            if (departamentoSeleccioando == null) {
-                // Sin departamento seleccionado, muestra todas las instancias.
-                instancias = instanciaDAO.getPorDniUsuario(usuarioActual);
+            if (estado != null) {
+                instancias = instanciaDAO.getPorDniUsuarioYEstado(usuarioActual, estado, departamento);
+            } else if (departamento != null) {
+                instancias = instanciaDAO.getPorDniUsuarioYDepartamento(usuarioActual, departamento);
             } else {
-                // Con departamento seleccionado, muestra solo las relacionadas.
-                instancias = instanciaDAO.getPorDniUsuarioYDepartamento(usuarioActual, departamentoSeleccioando);
+                instancias = instanciaDAO.getPorDniUsuario(usuarioActual);
             }
 
+            numeroSolicitudes.setText("Solicitudes enviadas: " + instancias.size());
+
             tablaInstancias.getItems().setAll(instancias);
+            errorListado.setVisible(false);
+            errorListado.setManaged(false);
 
         } catch (SQLException e) {
             e.printStackTrace();
-            utils.mostrarMensaje(mensajeInstancia, "No se pudieron cargar tus instancias.");
+            utils.mostrarMensaje(errorListado, "No se pudieron cargar tus instancias.");
         }
     }
 
     // Quita el filtro y vuelve a mostrar todas las instancias del usuario.
     @FXML
     private void mostrarTodasInstancias() {
-        filtroDepartamento.getSelectionModel().clearSelection();
+        filtroDepartamento.setValue(null);
+        filtroEstado.setValue(null);
         cargarInstanciasUsuario();
     }
 
@@ -228,38 +244,24 @@ public class PrincipalUsuarioController {
                 return;
             }
 
-
-            try {
-                boolean asignados = gestionaDAO.asignarDepartamentos(instanciaNueva, departamentosSeleccionados);
-
-                if (!asignados) {
-                    utils.mostrarMensaje(mensajeInstancia, "No se ha podido enviat la instancia al departamento");
-                    System.out.println ("La instancia se guardó, pero faltan asignaciones. Registro: ");
-                    return;
-                }
-
-                utils.mostrarMensaje(mensajeInstancia, "Instancia registrada correctamente.");
-
-                asunto.clear();
-                contenido.clear();
-                limpiarDepartamentosSeleccionados();
-
-                // Abre la sección de instancias y actualiza la tabla.
-                abrirInstancias();
-
-            } catch (SQLException e) {
-                e.printStackTrace();
-                utils.mostrarMensaje(mensajeInstancia, "No se ha podido guardar la instancia");
-                System.out.println("Error al guardar o cargar los datos.");
+            if (!gestionaDAO.asignarDepartamentos(instanciaNueva, departamentosSeleccionados)) {
+                utils.mostrarMensaje(mensajeInstancia,
+                        "La instancia se guardó, pero no se pudo asignar a los departamentos seleccionados.");
+                return;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            e.printStackTrace();
+            utils.mostrarMensaje(mensajeInstancia, "No se pudo completar el registro de la instancia.");
+            return;
         }
-        utils.mostrarMensaje(mensajeInstancia, "Instancia registrada correctamente.");
+
+        mensajeInstancia.setVisible(false);
+        mensajeInstancia.setManaged(false);
         asunto.clear();
         contenido.clear();
         limpiarDepartamentosSeleccionados();
         abrirInstancias();
+        utils.mostrarMensaje(confirmacionInstancia, "Instancia registrada correctamente.");
     }
 
     // Comprueba que los campos obligatorios estén completos y que no se repita el asunto.
@@ -328,6 +330,8 @@ public class PrincipalUsuarioController {
     // Muestra la tabla de instancias y vuelve a cargar sus datos.
     @FXML
     private void abrirInstancias() {
+        confirmacionInstancia.setVisible(false);
+        confirmacionInstancia.setManaged(false);
         mostrarSeccion(
                 panelInstancias,
                 botonInstancias,
@@ -480,23 +484,65 @@ public class PrincipalUsuarioController {
                     .append(observacion);
         }
 
-        // Crea una alerta informativa.
-        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
-
-        // Define el título de la ventana.
-        alerta.setTitle("Detalle de la instancia");
-
-        // Define el encabezado de la ventana con el número de registro.
-        alerta.setHeaderText(
-                "Instancia " + instancia.getNumero_registro()
-        );
-
-        // Añade los datos preparados al cuerpo de la alerta.
-        alerta.setContentText(detalles.toString());
-
-        // Muestra la alerta y espera a que el usuario la cierre.
-        alerta.showAndWait();
+        textoDetalle.setText(detalles.toString());
+        textoDetalle.positionCaret(0);
+        panelDetalle.setManaged(true);
+        panelDetalle.setVisible(true);
     }
 
+    @FXML
+    private void cerrarDetalleInstancia() {
+        tablaInstancias.getSelectionModel().clearSelection();
+    }
 
+    @FXML
+    private void eliminarInstanciaSeleccionada() {
+        Instancia instancia = tablaInstancias.getSelectionModel().getSelectedItem();
+        if (instancia != null) {
+            confirmarEliminacionInstancia(instancia);
+        }
+    }
+
+    private void confirmarEliminacionInstancia(Instancia instancia) {
+        ButtonType eliminar = new ButtonType("Eliminar");
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
+                "Se eliminará la instancia y su seguimiento por los departamentos.",
+                ButtonType.CANCEL, eliminar);
+        confirmacion.setTitle("Eliminar instancia");
+        confirmacion.setHeaderText("¿Eliminar la instancia " + instancia.getNumero_registro() + "?");
+        if (confirmacion.showAndWait().filter(eliminar::equals).isEmpty()) {
+            return;
+        }
+
+        confirmacionInstancia.setVisible(false);
+        confirmacionInstancia.setManaged(false);
+        try {
+            if (new InstanciaDAO().eliminar(instancia)) {
+                cargarInstanciasUsuario();
+                utils.mostrarMensaje(confirmacionInstancia, "Instancia eliminada correctamente.");
+                return;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        utils.mostrarMensaje(errorListado, "No se pudo eliminar la instancia.");
+    }
+
+    @FXML
+    private void eliminarPerfil(ActionEvent evento) {
+        UsuarioDAO usuarioDAO = new UsuarioDAO();
+
+        try {
+            if (usuarioDAO.eliminar(usuarioActual)) {
+                cerrarSesion(evento);
+            }
+            utils.mostrarMensaje(mensajePerfil,"Error al eliminar el usuario");
+        } catch (SQLException e) {
+            utils.mostrarMensaje(mensajePerfil,"No puedes eliminar el usuario ya que tienes Instancias asociadas");
+            throw new RuntimeException(e);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
 }

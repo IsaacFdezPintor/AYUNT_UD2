@@ -35,7 +35,7 @@
                        wrapText="true" />
             </VBox>
 
-            <VBox fx:id="panelAcceso" alignment="CENTER" GridPane.columnIndex="1">
+            <VBox fx:id="panelAcceso" styleClass="tarjeta" alignment="CENTER" GridPane.columnIndex="1">
                 <padding><Insets top="20" right="26" bottom="20" left="26" /></padding>
                 <VBox maxWidth="380" spacing="10">
                     <Label fx:id="tituloAcceso" text="Registro de usuario" wrapText="true" />
@@ -61,11 +61,11 @@
                         <PasswordField fx:id="contrasena" styleClass="campoAcceso" promptText="Crea una contraseña" />
                     </VBox>
 
-                    <Button fx:id="sesion" text="Registrarse" maxWidth="Infinity" defaultButton="true" onAction="#registrarse" />
+                    <Button fx:id="sesion" styleClass="botonPrincipal" text="Registrarse" maxWidth="Infinity" defaultButton="true" onAction="#registrarse" />
 
                     <HBox alignment="CENTER" spacing="8">
                         <Label styleClass="etiquetaCampo" text="¿Ya tienes cuenta?" />
-                        <Button fx:id="btnIniciarSesion" styleClass="botonSecundario" text="Iniciar Sesion" onAction="#abrirSesion" />
+                        <Button fx:id="btnIniciarSesion" styleClass="botonSecundario" text="Iniciar sesión" onAction="#abrirSesion" />
                     </HBox>
                     <Label fx:id="mensaje" styleClass="mensajeAcceso" wrapText="true" visible="false" managed="false" />
                 </VBox>

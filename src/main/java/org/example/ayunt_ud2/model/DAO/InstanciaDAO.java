@@ -1,6 +1,7 @@
 package org.example.ayunt_ud2.model.DAO;
 
 import org.example.ayunt_ud2.model.connection.ConnectionBD;
+import org.example.ayunt_ud2.model.entity.Estado;
 import org.example.ayunt_ud2.model.entity.Instancia;
 import org.example.ayunt_ud2.model.entity.Usuario;
 import org.example.ayunt_ud2.model.entity.Departamento;
@@ -31,6 +32,17 @@ public class InstanciaDAO {
                                                                     "ON i.numero_registro = g.numero_registro " +
                                                                     "WHERE i.dni_usuario = ? AND g.id_departamento = ? " +
                                                                     "ORDER BY i.fecha_presentacion DESC";
+    // Eliminar una instancia
+    private static final String SQL_DELETE_ASIGNACIONES = "DELETE FROM Gestiona WHERE numero_registro = ?";
+
+    private static final String SQL_DELETE = "DELETE FROM Instancia WHERE numero_registro = ?";
+
+    private static final String SQL_GET_POR_DNI_Y_ESTADO = """
+            SELECT DISTINCT i.*
+            FROM Instancia i
+            INNER JOIN Gestiona g ON i.numero_registro = g.numero_registro
+            WHERE i.dni_usuario = ? AND g.estado = ?
+            """;
 
     // Obtiene todas las instancias guardadas.Si falla devuelve lista vacía si no devuelve una lista de Instancia
     public List<Instancia> getAll() throws SQLException {
@@ -155,6 +167,84 @@ public class InstanciaDAO {
                 // Rellena los parámetros del WHERE con el DNI y el identificador del departamento.
                 ps.setString(1, usuario.getDNI());
                 ps.setInt(2, departamento.getId());
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        Usuario usuarioNuevo = new Usuario(
+                                rs.getString("dni_usuario"),
+                                null,
+                                null,
+                                null
+                        );
+
+                        Instancia instancia = new Instancia(
+                                rs.getInt("numero_registro"),
+                                rs.getDate("fecha_presentacion").toLocalDate(),
+                                rs.getString("asunto"),
+                                rs.getString("contenido"),
+                                usuarioNuevo
+                        );
+
+                        resultado.add(instancia);
+                    }
+                }
+            }
+        }
+
+        return resultado;
+    }
+
+    //Elimina un instancia
+    public boolean eliminar(Instancia instancia) throws SQLException {
+        try (Connection conn = ConnectionBD.getConnection()) {
+            if (conn == null) {
+                return false;
+            }
+
+            conn.setAutoCommit(false);
+            try (PreparedStatement asignaciones = conn.prepareStatement(SQL_DELETE_ASIGNACIONES);
+                 PreparedStatement registro = conn.prepareStatement(SQL_DELETE)) {
+                int numeroRegistro = instancia.getNumero_registro();
+                asignaciones.setInt(1, numeroRegistro);
+                asignaciones.executeUpdate();
+                registro.setInt(1, numeroRegistro);
+                if (registro.executeUpdate() == 0) {
+                    conn.rollback();
+                    return false;
+                }
+                conn.commit();
+                return true;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        }
+    }
+
+    public List<Instancia> getporDNIUsuarioyEstado(Usuario usuario, Estado estado) throws SQLException {
+        return getPorDniUsuarioYEstado(usuario, estado, null);
+    }
+
+    public List<Instancia> getPorDniUsuarioYEstado(Usuario usuario, Estado estado, Departamento departamento)
+            throws SQLException {
+        String sql = SQL_GET_POR_DNI_Y_ESTADO
+                + (departamento == null ? "" : "AND g.id_departamento = ? ")
+                + "ORDER BY i.fecha_presentacion DESC";
+
+        List<Instancia> resultado = new ArrayList<>();
+
+        try (Connection conn = ConnectionBD.getConnection()) {
+            if (conn == null) {
+                return resultado;
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+                ps.setString(1, usuario.getDNI());
+                ps.setString(2, estado.name());
+                if (departamento != null) {
+                    ps.setInt(3, departamento.getId());
+                }
 
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {

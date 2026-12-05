@@ -38,7 +38,7 @@
                 <Label fx:id="titulo" text="Área de departamentos" wrapText="true" />
                 <Label fx:id="descripcion" maxWidth="460" text="Accede al área de tu departamento para gestionar las instancias y atender las solicitudes ciudadanas." wrapText="true" />
             </VBox>
-            <VBox fx:id="panelAcceso" alignment="CENTER" GridPane.columnIndex="1">
+            <VBox fx:id="panelAcceso" styleClass="tarjeta" alignment="CENTER" GridPane.columnIndex="1">
                 <padding><Insets bottom="24" left="26" right="26" top="24" /></padding>
                 <VBox maxWidth="380" spacing="14">
                     <Label fx:id="tituloAcceso" text="Iniciar sesión" wrapText="true" />
@@ -51,7 +51,7 @@
                         <Label styleClass="etiquetaCampo" text="Contraseña" />
                         <PasswordField fx:id="contrasena" promptText="Introduce tu contraseña" styleClass="campoAcceso" />
                     </VBox>
-                    <Button fx:id="sesion" defaultButton="true" maxWidth="Infinity" onAction="#enviarFormulario" text="Iniciar sesión" />
+                    <Button fx:id="sesion" styleClass="botonPrincipal" defaultButton="true" maxWidth="Infinity" onAction="#enviarFormulario" text="Iniciar sesión" />
                <HBox alignment="CENTER">
                   <children>
                           <Label fx:id="preguntaModo" alignment="CENTER" styleClass="etiquetaCampo" text="¿Todavía no tienes cuenta?" textAlignment="CENTER" wrapText="true">
@@ -59,7 +59,7 @@
                            <Insets bottom="25.0" left="25.0" right="20.0" top="25.0" />
                         </HBox.margin>
                      </Label>
-                          <Button fx:id="registro" maxWidth="Infinity" onAction="#cambiarModo" text="Registrar">
+                          <Button fx:id="registro" styleClass="botonSecundario" maxWidth="Infinity" onAction="#cambiarModo" text="Registrar">
                         <HBox.margin>
                            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                         </HBox.margin>

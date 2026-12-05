@@ -26,7 +26,7 @@
                 <Insets bottom="16" left="28" right="28" top="16" />
             </padding>
 
-            <Label text="Ayuntamiento" />
+            <Label fx:id="institucion" text="Ayuntamiento" />
             <Region HBox.hgrow="ALWAYS" />
             <Label styleClass="etiquetaCampo" text="Área de departamento" />
         </HBox>
@@ -90,7 +90,7 @@
 
                 <VBox fx:id="panelInstancias"
                       spacing="14"
-                      styleClass="tarjetaUsuario">
+                      styleClass="tarjeta, tarjetaInterior">
 
                     <Label styleClass="tituloTarjeta"
                            text="Solicitudes asignadas"
@@ -121,7 +121,7 @@
                 <VBox fx:id="panelDepartamento"
                       managed="false"
                       spacing="14"
-                      styleClass="tarjetaUsuario"
+                      styleClass="tarjeta, tarjetaInterior"
                       visible="false">
 
                     <Label styleClass="tituloTarjeta"

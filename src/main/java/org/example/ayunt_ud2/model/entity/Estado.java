@@ -4,5 +4,9 @@ public enum Estado {
     APROBADO,
     REVISANDO,
     PENDIENTE,
-    CANCELADA
+    CANCELADA;
+
+    public String getName() {
+        return name();
+    }
 }

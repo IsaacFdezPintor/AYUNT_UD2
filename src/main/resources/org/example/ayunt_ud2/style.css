@@ -48,7 +48,7 @@
     -fx-text-fill: -sede-texto-claro;
 }
 
-#panelAcceso {
+.tarjeta {
     -fx-background-color: white;
     -fx-background-radius: 16;
     -fx-border-color: -sede-borde;
@@ -67,7 +67,7 @@
     -fx-text-fill: -sede-texto;
 }
 
-#sesion, #registro, #departamento, .botonSecundario {
+.botonPrincipal, .botonSecundario, .botonPeligro {
     -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-padding: 11 18;
@@ -78,35 +78,49 @@
     -fx-background-insets: 0;
 }
 
-#sesion {
+.botonPrincipal {
     -fx-background-color: linear-gradient(to bottom, #2864b1, -sede-azul);
     -fx-border-color: transparent;
     -fx-text-fill: white;
 }
 
-#sesion:hover {
+.botonPrincipal:hover {
     -fx-background-color: #194a8c;
 }
 
-#sesion:pressed {
+.botonPrincipal:pressed {
     -fx-background-color: #153b70;
 }
 
-#registro, #departamento, .botonSecundario {
+.botonSecundario {
     -fx-background-color: -sede-fondo-control;
     -fx-border-color: -sede-borde-control;
     -fx-text-fill: -sede-tinta;
 }
 
-#registro:hover, #departamento:hover, .botonSecundario:hover {
+.botonSecundario:hover {
     -fx-background-color: #dceaff;
 }
 
-#registro:pressed, #departamento:pressed, .botonSecundario:pressed {
+.botonSecundario:pressed {
     -fx-background-color: #cbdff5;
 }
 
-#sesion:focused, #registro:focused, #departamento:focused, .botonSecundario:focused {
+.botonPeligro {
+    -fx-background-color: #fff3f2;
+    -fx-border-color: #c57676;
+    -fx-text-fill: #8c2626;
+}
+
+.botonPeligro:hover {
+    -fx-background-color: #ffe4e1;
+}
+
+.botonPeligro:pressed {
+    -fx-background-color: #f9ccc7;
+}
+
+.botonPrincipal:focused, .botonSecundario:focused, .botonPeligro:focused {
     -fx-border-color: -sede-foco;
 }
 
@@ -138,8 +152,8 @@
     -fx-background-color: transparent;
 }
 
-#sesion:disabled, #registro:disabled, #departamento:disabled,
-.botonSecundario:disabled, .opcionMenu:disabled {
+.botonPrincipal:disabled, .botonSecundario:disabled,
+.botonPeligro:disabled, .opcionMenu:disabled {
     -fx-opacity: 0.55;
     -fx-cursor: default;
 }
@@ -149,18 +163,22 @@
     -fx-text-fill: #9a3412;
 }
 
+.mensajeExito {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #21613b;
+    -fx-background-color: #e9f6ee;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12;
+}
+
 .textoBienvenida {
     -fx-font-size: 19px;
     -fx-text-fill: -sede-texto-claro;
 }
 
-.tarjetaUsuario {
+.tarjetaInterior {
     -fx-padding: 20 24;
-    -fx-background-color: white;
-    -fx-background-radius: 16;
-    -fx-border-color: -sede-borde;
-    -fx-border-radius: 16;
-    -fx-effect: dropshadow(gaussian, rgba(19, 47, 76, 0.10), 16, 0.08, 0, 4);
 }
 
 .tituloTarjeta {

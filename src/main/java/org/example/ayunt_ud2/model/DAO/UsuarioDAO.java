@@ -20,6 +20,8 @@ public class UsuarioDAO {
     private static final String SQL_INSERT = "INSERT INTO Usuario (dni, nombre, email, contrasena_hash) VALUES (?, ?, ?, ?)";
     // Cambia el nombre y el correo del usuario cuyo DNI coincide con el indicado en WHERE.
     private static final String SQL_UPDATE_PERFIL = "UPDATE Usuario SET nombre = ?, email = ? WHERE dni = ?";
+    // Eliminar un usuario de la base de datos
+    private static final String SQL_DELETE = "DELETE FROM Usuario WHERE dni = ?";
     private ContrasenaHash PasswordUtil;
 
     // Obtiene todos los usuarios guardados en la base de datos. Si todo va bien devuelve una lista de Usuarios si no una lista vacia
@@ -100,6 +102,26 @@ public class UsuarioDAO {
         }
         return true;
     }
-    //TODO Eliminar usuario
+
+    //Elimina un usuario
+    public boolean eliminar(Usuario usuario) throws SQLException {
+
+        try (Connection conn = ConnectionBD.getConnection()) {
+            if (conn == null) {
+                return false;
+            }
+
+            // Envia el dni del usuario que queremos eliminar
+            try (PreparedStatement ps = conn.prepareStatement(SQL_DELETE)) {
+                ps.setString(1, usuario.getDNI());
+
+                // Devuelve false si la sentencia no actualiza ninguna fila.
+                if (ps.executeUpdate() == 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
 
 }

@@ -35,7 +35,7 @@
             <Region HBox.hgrow="ALWAYS" />
 
             <!-- Botón superior para acceder al área de departamentos. -->
-            <Button fx:id="departamento"
+            <Button fx:id="departamento" styleClass="botonSecundario"
                     onAction="#abrirDepartamento"
                     text="Acceso de departamentos" />
         </HBox>
@@ -98,7 +98,7 @@
                 Panel derecho de acceso ciudadano.
                 GridPane.columnIndex="1" lo coloca en la segunda columna.
             -->
-            <VBox fx:id="panelAcceso"
+            <VBox fx:id="panelAcceso" styleClass="tarjeta"
                   alignment="CENTER"
                   GridPane.columnIndex="1">
 
@@ -123,7 +123,7 @@
                         Botón para abrir el inicio de sesión.
                         maxWidth="Infinity" hace que ocupe el ancho disponible.
                     -->
-                    <Button fx:id="sesion"
+                    <Button fx:id="sesion" styleClass="botonPrincipal"
                             maxWidth="Infinity"
                             onAction="#abrirSesion"
                             text="Iniciar sesión">
@@ -134,7 +134,7 @@
                     </Button>
 
                     <!-- Botón para abrir el formulario de registro. -->
-                    <Button fx:id="registro"
+                    <Button fx:id="registro" styleClass="botonSecundario"
                             maxWidth="Infinity"
                             onAction="#abrirRegistro"
                             text="Registrarse" />
