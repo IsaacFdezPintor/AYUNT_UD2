@@ -27,28 +27,26 @@ public class UsuarioDAO {
     // Obtiene todos los usuarios guardados en la base de datos. Si todo va bien devuelve una lista de Usuarios si no una lista vacia
     public List<Usuario> getAll() throws SQLException {
         List<Usuario> resultado = new ArrayList<>();
+        Connection conn = ConnectionBD.getConnection();
 
-        try (Connection conn = ConnectionBD.getConnection()) {
-            // Devuelve una lista vacía si no se puede obtener la conexión.
-            if (conn == null) {
-                return resultado;
-            }
+        // Devuelve una lista vacía si no se puede obtener la conexión.
+        if (conn == null) {
+            return resultado;
+        }
+        // Prepara el SELECT y lo ejecuta con executeQuery(), que devuelve las filas en un ResultSet.
+        try (PreparedStatement ps = conn.prepareStatement(SQL_GET_ALL);
+             ResultSet rs = ps.executeQuery()) {
 
-            // Prepara el SELECT y lo ejecuta con executeQuery(), que devuelve las filas en un ResultSet.
-            try (PreparedStatement ps = conn.prepareStatement(SQL_GET_ALL);
-                 ResultSet rs = ps.executeQuery()) {
-
-                // rs.next() avanza a la siguiente fila mientras queden resultados.
-                // Lee las columnas de cada fila, crea un Usuario y lo añade a la lista.
-                while (rs.next()) {
-                    Usuario usuario = new Usuario(
-                            rs.getString("dni"),
-                            rs.getString("nombre"),
-                            rs.getString("email"),
-                            rs.getString("contrasena_hash")
-                    );
-                    resultado.add(usuario);
-                }
+            // rs.next() avanza a la siguiente fila mientras queden resultados.
+            // Lee las columnas de cada fila, crea un Usuario y lo añade a la lista.
+            while (rs.next()) {
+                Usuario usuario = new Usuario(
+                        rs.getString("dni"),
+                        rs.getString("nombre"),
+                        rs.getString("email"),
+                        rs.getString("contrasena_hash")
+                );
+                resultado.add(usuario);
             }
         }
 
