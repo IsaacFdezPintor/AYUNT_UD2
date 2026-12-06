@@ -168,6 +168,29 @@
     -fx-text-fill: #9a3412;
 }
 
+.mensajeExito {
+    -fx-font-size: 14px;
+    -fx-text-fill: #166534;
+    -fx-background-color: #f0fdf4;
+    -fx-border-color: #bbdfc6;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 10 12;
+}
+
+.seleccionDepartamentos {
+    -fx-background-color: #f8fafc;
+    -fx-border-color: -sede-borde;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 10 12;
+}
+
+.seleccionDepartamentos .check-box {
+    -fx-wrap-text: true;
+    -fx-cursor: hand;
+}
+
 .textoBienvenida {
     -fx-font-size: 18px;
     -fx-text-fill: -sede-texto-claro;
