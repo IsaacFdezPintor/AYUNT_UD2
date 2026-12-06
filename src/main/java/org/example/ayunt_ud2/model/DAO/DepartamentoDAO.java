@@ -20,6 +20,8 @@ public class DepartamentoDAO {
     private static final String SQL_UPDATE = "UPDATE Departamento SET nombre = ?, contrasena_hash = ? WHERE id = ?";
     private static final String SQL_DELETE = "DELETE FROM Departamento WHERE id = ?";
 
+    private ContrasenaHash PasswordUtil;
+
     /**
      * Consulta todos los registros de la tabla gestionada por este DAO.
      * @return registros encontrados; una lista vacía si no hay resultados
@@ -61,7 +63,7 @@ public class DepartamentoDAO {
 
         try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT)) {
             ps.setString(1, departamento.getNombre());
-            ps.setString(2, ContrasenaHash.hash(departamento.getContrasena()));
+            ps.setString(2, PasswordUtil.hash(departamento.getContrasena()));
             if (ps.executeUpdate() == 0){
                 return false;
             }

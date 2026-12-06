@@ -66,7 +66,7 @@ public class UsuarioDAO {
             ps.setString(3, u.getEmail());
             ps.setString(4, PasswordUtil.hash(u.getPassword()));
 
-            if ( ps.executeUpdate() == 0){
+            if (ps.executeUpdate() == 0){
                 return false;
             }
         }
@@ -121,5 +121,4 @@ public class UsuarioDAO {
         }
         return true;
     }
-
 }

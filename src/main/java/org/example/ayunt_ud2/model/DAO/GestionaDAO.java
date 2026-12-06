@@ -29,7 +29,6 @@ public class GestionaDAO {
             ORDER BY g.id_departamento
             """;
 
-    // INSERT añade una fila por cada departamento asignado a la instancia.
     private static final String SQL_INSERT_ASIGNACION = "INSERT INTO Gestiona (id_departamento, numero_registro) VALUES (?, ?)";
 
     private static final String SQL_UPDATE_ESTADO = "UPDATE Gestiona SET estado = ?, observacion = ?, fecha_aprobacion = ? "
@@ -45,7 +44,7 @@ public class GestionaDAO {
         List<Gestiona> resultado = new ArrayList<>();
         try (Connection conn = ConnectionBD.getConnection()) {
             if (conn == null) {
-                throw new SQLException("No se pudo conectar con la base de datos.");
+                return resultado;
             }
             try (PreparedStatement ps = conn.prepareStatement(SQL_SELECT_POR_DEPARTAMENTO)) {
                 ps.setInt(1, departamento.getId());
@@ -53,24 +52,19 @@ public class GestionaDAO {
                     while (rs.next()) {
                         Usuario usuario = new Usuario(
                                 rs.getString("dni_usuario"),
-                                rs.getString("nombre_usuario"),
+                                null,
                                 null,
                                 null);
                         Instancia instancia = new Instancia(
                                 rs.getInt("numero_registro"),
                                 rs.getDate("fecha_presentacion").toLocalDate(),
-                                rs.getString("asunto"), rs.getString("contenido"), usuario);
-                        Gestiona gestion = new Gestiona(
-                                instancia,
-                                departamento,
+                                rs.getString("asunto"),
+                                rs.getString("contenido"), usuario);
+
+                        Gestiona gestion = new Gestiona(instancia, departamento,
                                 rs.getString("estado"),
                                 rs.getString("observacion"));
-                        Date fecha = rs.getDate("fecha_aprobacion");
-                        if (fecha == null) {
-                            gestion.setFechaAprobacion(null);
-                        } else {
-                            gestion.setFechaAprobacion(fecha.toLocalDate());
-                        }
+                        rs.getDate("fecha_aprobacion");
                         resultado.add(gestion);
                     }
                 }

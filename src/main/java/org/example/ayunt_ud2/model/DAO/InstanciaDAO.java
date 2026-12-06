@@ -288,8 +288,6 @@ public class InstanciaDAO {
                 }
             }
         }
-
         return resultado;
     }
-
 }

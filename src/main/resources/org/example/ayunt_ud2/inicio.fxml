@@ -16,7 +16,7 @@
             prefHeight="640"
             stylesheets="@style.css"
             xmlns:fx="http://javafx.com/fxml/1"
-            xmlns="http://javafx.com/javafx/21"
+            xmlns="http://javafx.com/javafx/17.0.12"
             fx:controller="org.example.ayunt_ud2.controllers.InicioController">
 
     <!-- Zona superior de la pantalla: contiene la cabecera. -->
@@ -35,7 +35,7 @@
             <Region HBox.hgrow="ALWAYS" />
 
             <!-- Botón superior para acceder al área de departamentos. -->
-            <Button fx:id="departamento"
+            <Button fx:id="departamento" styleClass="botonSecundario"
                     onAction="#abrirDepartamento"
                     text="Acceso de departamentos" />
         </HBox>
@@ -83,12 +83,12 @@
                         prefWidth="48" />
 
                 <!-- Título principal del panel. -->
-                <Label minHeight="-Infinity" fx:id="titulo"
+                <Label fx:id="titulo"
                        text="Sede electrónica"
                        wrapText="true" />
 
                 <!-- Texto explicativo; wrapText permite que ocupe varias líneas. -->
-                <Label minHeight="-Infinity" fx:id="descripcion"
+                <Label fx:id="descripcion"
                        maxWidth="460"
                        text="Presenta instancias al Ayuntamiento y consulta el estado de tus solicitudes."
                        wrapText="true" />
@@ -98,7 +98,7 @@
                 Panel derecho de acceso ciudadano.
                 GridPane.columnIndex="1" lo coloca en la segunda columna.
             -->
-            <VBox fx:id="panelAcceso"
+            <VBox fx:id="panelAcceso" styleClass="tarjeta"
                   alignment="CENTER"
                   GridPane.columnIndex="1">
 
@@ -107,15 +107,15 @@
                 </padding>
 
                 <!-- Contenedor interior q -->
-                <ScrollPane fitToWidth="true" fitToHeight="true" minHeight="0" styleClass="detalleDesplazamiento" VBox.vgrow="ALWAYS"><VBox alignment="CENTER_LEFT" maxWidth="380" spacing="14">
+                <VBox maxWidth="380" spacing="14">
 
                     <!-- Título del panel de acceso. -->
-                    <Label minHeight="-Infinity" fx:id="tituloAcceso"
+                    <Label fx:id="tituloAcceso"
                            text="Acceso ciudadano"
                            wrapText="true" />
 
                     <!-- Indicación para iniciar sesión o registrarse. -->
-                    <Label minHeight="-Infinity" fx:id="ayuda"
+                    <Label fx:id="ayuda"
                            text="Inicia sesión con tu cuenta o regístrate si es tu primera vez."
                            wrapText="true" />
 
@@ -123,7 +123,7 @@
                         Botón para abrir el inicio de sesión.
                         maxWidth="Infinity" hace que ocupe el ancho disponible.
                     -->
-                    <Button fx:id="sesion"
+                    <Button fx:id="sesion" styleClass="botonPrincipal"
                             maxWidth="Infinity"
                             onAction="#abrirSesion"
                             text="Iniciar sesión">
@@ -134,12 +134,12 @@
                     </Button>
 
                     <!-- Botón para abrir el formulario de registro. -->
-                    <Button fx:id="registro"
+                    <Button fx:id="registro" styleClass="botonSecundario"
                             maxWidth="Infinity"
                             onAction="#abrirRegistro"
                             text="Registrarse" />
                 </VBox>
-                </ScrollPane></VBox>
+            </VBox>
         </GridPane>
     </center>
 </BorderPane>

@@ -1,11 +1,9 @@
-package org.example.ayunt_ud2.Test;
+package org.example.ayunt_ud2;
 
 import org.example.ayunt_ud2.model.DAO.DepartamentoDAO;
 import org.example.ayunt_ud2.model.entity.Departamento;
-import org.example.ayunt_ud2.model.entity.Usuario;
 
 import java.sql.SQLException;
-import java.util.List;
 
 /**
  * Contiene pruebas manuales de acceso a datos; su ejecución puede modificar la base de datos configurada.

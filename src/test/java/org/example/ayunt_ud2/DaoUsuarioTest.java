@@ -1,4 +1,4 @@
-package org.example.ayunt_ud2.Test;
+package org.example.ayunt_ud2;
 
 import org.example.ayunt_ud2.model.DAO.UsuarioDAO;
 import org.example.ayunt_ud2.model.entity.Usuario;
