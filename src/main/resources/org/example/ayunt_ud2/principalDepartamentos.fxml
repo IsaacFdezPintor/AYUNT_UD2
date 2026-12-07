@@ -118,7 +118,7 @@
                     <Label styleClass="etiquetaCampo" text="Identificador" />
                     <Label minHeight="-Infinity" fx:id="idDepartamento" styleClass="textoTarjeta" text="Identificador del departamento" wrapText="true" />
                     <Label styleClass="etiquetaCampo" text="Nueva contraseña" />
-                    <PasswordField fx:id="nuevaContrasenaDepartamento" styleClass="campoAcceso" promptText="Déjala vacía para conservar la actual" />
+                    <PasswordField fx:id="nuevaContrasenaDepartamento" styleClass="campoAcceso" promptText="Introduce una contraseña distinta de la actual" />
                     <Label styleClass="etiquetaCampo" text="Repetir nueva contraseña" />
                     <PasswordField fx:id="repetirContrasenaDepartamento" styleClass="campoAcceso" promptText="Repite la nueva contraseña" />
                     <Button id="sesion" text="Guardar cambios" onAction="#actualizarDepartamento" />

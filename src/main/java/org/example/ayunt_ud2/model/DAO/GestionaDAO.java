@@ -50,21 +50,22 @@ public class GestionaDAO {
                 ps.setInt(1, departamento.getId());
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
-                        Usuario usuario = new Usuario(
-                                rs.getString("dni_usuario"),
-                                null,
-                                null,
-                                null);
-                        Instancia instancia = new Instancia(
-                                rs.getInt("numero_registro"),
-                                rs.getDate("fecha_presentacion").toLocalDate(),
-                                rs.getString("asunto"),
-                                rs.getString("contenido"), usuario);
+                            Usuario usuario = new Usuario(
+                                    rs.getString("dni_usuario"),
+                                    null,
+                                    null,
+                                    null);
+                            Instancia instancia = new Instancia(
+                                    rs.getInt("numero_registro"),
+                                    rs.getDate("fecha_presentacion").toLocalDate(),
+                                    rs.getString("asunto"),
+                                    rs.getString("contenido"), usuario);
 
-                        Gestiona gestion = new Gestiona(instancia, departamento,
-                                rs.getString("estado"),
-                                rs.getString("observacion"));
-                        rs.getDate("fecha_aprobacion");
+                            Gestiona gestion = new Gestiona(instancia, departamento,
+                                    rs.getString("estado"),
+                                    rs.getString("observacion"));
+                            Date fecha = rs.getDate("fecha_aprobacion");
+                            gestion.setFechaAprobacion(fecha == null ? null : fecha.toLocalDate());
                         resultado.add(gestion);
                     }
                 }
@@ -82,22 +83,36 @@ public class GestionaDAO {
      * @throws SQLException si falla el acceso o la operación en la base de datos
      */
     public boolean asignarDepartamentos(Instancia instancia, List<Departamento> departamentos) throws SQLException {
+        if (departamentos == null || departamentos.isEmpty()) return false;
         try (Connection conn = ConnectionBD.getConnection()) {
             if (conn == null) {
                 return false;
             }
-            try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT_ASIGNACION);) {
-                ps.setInt(2, instancia.getNumero_registro());
-                for (Departamento departamento : departamentos) {
-                    ps.setInt(1, departamento.getId());
-
+            conn.setAutoCommit(false);
+            try {
+                asignarDepartamentos(conn, instancia, departamentos);
+                conn.commit();
+            } catch (SQLException | RuntimeException e) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
                 }
-                if (ps.executeUpdate() == 0) {
-                    return false;
-                }
+                throw e;
             }
         }
         return true;
+    }
+
+    /** Inserta todas las asignaciones usando la transacción del llamador. */
+    void asignarDepartamentos(Connection conn, Instancia instancia, List<Departamento> departamentos) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT_ASIGNACION)) {
+            ps.setInt(2, instancia.getNumero_registro());
+            for (Departamento departamento : departamentos) {
+                ps.setInt(1, departamento.getId());
+                if (ps.executeUpdate() != 1) throw new SQLException("No se pudo guardar la asignación.");
+            }
+        }
     }
 
     /**
@@ -122,7 +137,9 @@ public class GestionaDAO {
                             rs.getString("contrasena_hash")
                     );
 
-                    resultado.add(new Gestiona(instancia, departamento, rs.getString("estado"), rs.getString("observacion")));
+                    Date fecha = rs.getDate("fecha_aprobacion");
+                    resultado.add(new Gestiona(instancia, departamento, rs.getString("estado"), rs.getString("observacion"),
+                            fecha == null ? null : fecha.toLocalDate()));
                 }
             }
         }
@@ -130,6 +147,58 @@ public class GestionaDAO {
         return resultado;
     }
 
+
+
+    /**
+     * Consulta las asignaciones que tienen el estado indicado.
+     * @param estado estado que deben tener las asignaciones
+     * @return asignaciones encontradas; una lista vacía si no hay coincidencias
+     * @throws SQLException si falla la consulta a la base de datos
+     */
+    public List<Gestiona> getPorEstado(Estado estado) throws SQLException {
+        List<Gestiona> resultado = new ArrayList<>();
+        try (Connection conn = ConnectionBD.getConnection()) {
+            if (conn == null) {
+                return resultado;
+            }
+            String sql = "SELECT i.*, g.* FROM Gestiona g INNER JOIN Instancia i "
+                    + "ON i.numero_registro = g.numero_registro WHERE g.estado = ? "
+                    + "ORDER BY i.fecha_presentacion DESC, i.numero_registro DESC";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, estado.getName());
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                    Usuario usuario = new Usuario(
+                            rs.getString("dni_usuario"),
+                            null,
+                            null,
+                            null);
+
+                    Instancia instancia = new Instancia(
+                            rs.getInt("numero_registro"),
+                            rs.getDate("fecha_presentacion").toLocalDate(),
+                            rs.getString("asunto"),
+                            rs.getString("contenido"), usuario);
+
+                    Departamento departamento = new Departamento(
+                            rs.getInt("id_departamento"),
+                            null,
+                            null
+                    );
+
+                    Gestiona gestion = new Gestiona(instancia, departamento,
+                            rs.getString("estado"),
+                            rs.getString("observacion"));
+                    Date fecha = rs.getDate("fecha_aprobacion");
+                    gestion.setFechaAprobacion(fecha == null ? null : fecha.toLocalDate());
+
+                    resultado.add(gestion);
+                    }
+                    }
+                }
+            }
+        return resultado;
+    }
 
     /**
      * Guarda el estado, la observación y la fecha de aprobación de la asignación indicada.

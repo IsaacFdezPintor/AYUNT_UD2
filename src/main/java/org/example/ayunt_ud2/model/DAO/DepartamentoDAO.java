@@ -8,6 +8,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,9 +19,28 @@ public class DepartamentoDAO {
     private static final String SQL_GET_ALL = "SELECT * FROM Departamento";
     private static final String SQL_INSERT = "INSERT INTO Departamento (nombre,contrasena_hash) VALUES (?, ?)";
     private static final String SQL_UPDATE = "UPDATE Departamento SET nombre = ?, contrasena_hash = ? WHERE id = ?";
+    private static final String SQL_UPDATE_NOMBRE = "UPDATE Departamento SET nombre = ? WHERE id = ?";
+    private static final String SQL_NOMBRE_OCUPADO = "SELECT id FROM Departamento WHERE LOWER(nombre) = LOWER(?) AND id <> ?";
     private static final String SQL_DELETE = "DELETE FROM Departamento WHERE id = ?";
+    private static final String SQL_BLOQUEAR = "SELECT id FROM Departamento WHERE id = ? FOR UPDATE";
+    private static final String SQL_ESTADOS = "SELECT estado FROM Gestiona WHERE id_departamento = ? FOR UPDATE";
+    private static final String SQL_DELETE_APROBADAS = "DELETE FROM Gestiona WHERE id_departamento = ? AND estado = 'APROBADO'";
 
     private ContrasenaHash PasswordUtil;
+
+    /** Comprueba la contraseña frente al hash actual de la base de datos. */
+    public boolean coincideContrasena(int id, String contrasena) throws SQLException {
+        try (Connection conn = ConnectionBD.getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT contrasena_hash FROM Departamento WHERE id = ?")) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new SQLException("El departamento ya no existe.");
+                }
+                return ContrasenaHash.verificar(contrasena, rs.getString("contrasena_hash"));
+            }
+        }
+    }
 
     /**
      * Consulta todos los registros de la tabla gestionada por este DAO.
@@ -61,12 +81,30 @@ public class DepartamentoDAO {
             return false;
         }
 
-        try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT)) {
+        String hash = ContrasenaHash.hash(departamento.getContrasena());
+        conn.setAutoCommit(false);
+        try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, departamento.getNombre());
-            ps.setString(2, PasswordUtil.hash(departamento.getContrasena()));
+            ps.setString(2, hash);
             if (ps.executeUpdate() == 0){
+                conn.rollback();
                 return false;
             }
+            int id;
+            try (ResultSet claves = ps.getGeneratedKeys()) {
+                if (!claves.next()) throw new SQLException("No se obtuvo el identificador del departamento.");
+                id = claves.getInt(1);
+            }
+            conn.commit();
+            departamento.setId(id);
+            departamento.setContrasena(hash);
+        } catch (SQLException e) {
+            try {
+                conn.rollback();
+            } catch (SQLException rollbackError) {
+                e.addSuppressed(rollbackError);
+            }
+            throw e;
         }
         return true;
     }
@@ -84,7 +122,16 @@ public class DepartamentoDAO {
                 return false;
             }
 
-            try (PreparedStatement ps = conn.prepareStatement(SQL_UPDATE)) {
+            try (PreparedStatement comprobar = conn.prepareStatement(SQL_NOMBRE_OCUPADO)) {
+                comprobar.setString(1, departamento.getNombre());
+                comprobar.setInt(2, departamento.getId());
+                try (ResultSet rs = comprobar.executeQuery()) {
+                    if (rs.next()) {
+                        throw new SQLException("Ya existe un departamento con ese nombre.", "23505");
+                    }
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(cambiarContrasena ? SQL_UPDATE : SQL_UPDATE_NOMBRE)) {
                 ps.setString(1, departamento.getNombre());
                 if (cambiarContrasena) {
                     ps.setString(2, ContrasenaHash.hash(departamento.getContrasena()));
@@ -98,7 +145,8 @@ public class DepartamentoDAO {
     }
 
     /**
-     * Elimina el departamento y sus asignaciones en una transacción, conservando las solicitudes.
+     * Elimina el departamento si todas sus asignaciones están aprobadas o no tiene ninguna.
+     * Borra sus asignaciones aprobadas y conserva las instancias, dentro de la misma transacción.
      * @param id identificador del departamento
      * @return true si la operación se completa; false si no se realiza
      * @throws SQLException si falla el acceso o la operación en la base de datos
@@ -109,7 +157,28 @@ public class DepartamentoDAO {
                 return false;
             }
             conn.setAutoCommit(false);
-            try (PreparedStatement ps = conn.prepareStatement(SQL_DELETE)) {
+            try (PreparedStatement bloquear = conn.prepareStatement(SQL_BLOQUEAR);
+                 PreparedStatement estados = conn.prepareStatement(SQL_ESTADOS);
+                 PreparedStatement asignaciones = conn.prepareStatement(SQL_DELETE_APROBADAS);
+                 PreparedStatement ps = conn.prepareStatement(SQL_DELETE)) {
+                bloquear.setInt(1, id);
+                try (ResultSet rs = bloquear.executeQuery()) {
+                    if (!rs.next()) {
+                        conn.rollback();
+                        return false;
+                    }
+                }
+                estados.setInt(1, id);
+                try (ResultSet rs = estados.executeQuery()) {
+                    while (rs.next()) {
+                        if (!"APROBADO".equals(rs.getString("estado"))) {
+                            conn.rollback();
+                            return false;
+                        }
+                    }
+                }
+                asignaciones.setInt(1, id);
+                asignaciones.executeUpdate();
                 ps.setInt(1, id);
                 if (ps.executeUpdate() == 0) {
                     conn.rollback();

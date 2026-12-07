@@ -33,7 +33,7 @@ public class InstanciaDAO {
     private static final String SQL_GET_POR_DNI_Y_ESTADO = "SELECT DISTINCT i.* "
                                                                 + "FROM Instancia i "
                                                                 + "INNER JOIN Gestiona g ON i.numero_registro = g.numero_registro "
-                                                                + "WHERE i.dni_usuario = ? AND g.estado = ?;";
+                                                                + "WHERE i.dni_usuario = ? AND g.estado = ?";
     /**
      * Consulta todos los registros de la tabla gestionada por este DAO.
      * @return registros encontrados; una lista vacía si no hay resultados
@@ -80,11 +80,25 @@ public class InstanciaDAO {
      * @throws SQLException si falla el acceso o la operación en la base de datos
      */
     public boolean save(Instancia instancia) throws SQLException {
+        return guardar(instancia, null);
+    }
+
+    /** Guarda la solicitud y todas sus asignaciones en una única transacción. */
+    public boolean saveConDepartamentos(Instancia instancia, List<Departamento> departamentos) throws SQLException {
+        if (departamentos == null || departamentos.isEmpty()) {
+            return false;
+        }
+        return guardar(instancia, departamentos);
+    }
+
+    private boolean guardar(Instancia instancia, List<Departamento> departamentos) throws SQLException {
         try (Connection conn = ConnectionBD.getConnection()) {
             if (conn == null) {
                 return false;
             }
 
+            conn.setAutoCommit(false);
+            int registroAnterior = instancia.getNumero_registro();
             try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
                 ps.setDate(1, Date.valueOf(instancia.getF_Presentada()));
                 ps.setString(2, instancia.getAsunto());
@@ -92,16 +106,29 @@ public class InstanciaDAO {
                 ps.setString(4, instancia.getUsuario().getDNI());
 
                 if (ps.executeUpdate() != 1) {
+                    conn.rollback();
                     return false;
                 }
 
                 try (ResultSet claves = ps.getGeneratedKeys()) {
                     if (!claves.next()) {
-                        System.out.println("No se obtuvo el número de registro.");
+                        throw new SQLException("No se obtuvo el número de registro.");
                     }
                     instancia.setNumero_registro(claves.getInt(1));
-                    return true;
                 }
+                if (departamentos != null) {
+                    new GestionaDAO().asignarDepartamentos(conn, instancia, departamentos);
+                }
+                conn.commit();
+                return true;
+            } catch (SQLException | RuntimeException e) {
+                instancia.setNumero_registro(registroAnterior);
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+                throw e;
             }
         }
     }
@@ -205,13 +232,26 @@ public class InstanciaDAO {
                 return false;
             }
 
-            try (PreparedStatement ps = conn.prepareStatement(SQL_DELETE)) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement asignaciones = conn.prepareStatement("DELETE FROM Gestiona WHERE numero_registro = ?");
+                 PreparedStatement ps = conn.prepareStatement(SQL_DELETE)) {
+                asignaciones.setInt(1, instancia.getNumero_registro());
+                asignaciones.executeUpdate();
                 ps.setInt(1, instancia.getNumero_registro());
 
                 if (ps.executeUpdate() == 0) {
+                    conn.rollback();
                     return false;
                 }
+                conn.commit();
                 return true;
+            } catch (SQLException e) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+                throw e;
             }
         }
     }
@@ -226,6 +266,16 @@ public class InstanciaDAO {
      */
     public List<Instancia> getPorDniUsuarioYEstado(Usuario usuario, Estado estado)
             throws SQLException {
+        return getPorDniUsuarioYEstado(usuario, estado, null);
+    }
+
+    public List<Instancia> getPorDniUsuarioYEstado(Usuario usuario, Estado estado, Departamento departamento)
+            throws SQLException {
+
+        if (estado == null) {
+            return departamento == null ? getPorDniUsuario(usuario)
+                    : getPorDniUsuarioYDepartamento(usuario, departamento);
+        }
 
         List<Instancia> resultado = new ArrayList<>();
 
@@ -234,10 +284,16 @@ public class InstanciaDAO {
                 return resultado;
             }
 
-            try (PreparedStatement ps = conn.prepareStatement(SQL_GET_POR_DNI_Y_ESTADO)) {
+            String sql = SQL_GET_POR_DNI_Y_ESTADO
+                    + (departamento == null ? "" : " AND g.id_departamento = ?")
+                    + " ORDER BY i.fecha_presentacion DESC, i.numero_registro DESC";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
                 ps.setString(1, usuario.getDNI());
                 ps.setString(2, estado.name());
+                if (departamento != null) {
+                    ps.setInt(3, departamento.getId());
+                }
 
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {

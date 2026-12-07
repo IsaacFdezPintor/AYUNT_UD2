@@ -240,13 +240,16 @@ public class PrincipalDepartamentoController {
             aplicarFiltros();
             return;
         }
+        Departamento departamento = departamentoActual;
+        tablaInstancias.setPlaceholder(new Label("Cargando instancias…"));
         try {
-            instanciasDepartamento.setAll(new GestionaDAO().getPorDepartamento(departamentoActual));
+            instanciasDepartamento.setAll(new GestionaDAO().getPorDepartamento(departamento));
+            aplicarFiltros();
         } catch (SQLException e) {
             e.printStackTrace();
             errorCargaInstancias = true;
+            aplicarFiltros();
         }
-        aplicarFiltros();
     }
 
     /**
@@ -325,7 +328,7 @@ public class PrincipalDepartamentoController {
     }
 
     /**
-     * Valida y guarda los datos del departamento; conserva la contraseña si no se introduce una nueva.
+     * Valida y guarda los datos del departamento con una contraseña nueva obligatoria.
      */
     @FXML
     private void actualizarDepartamento() {
@@ -340,20 +343,29 @@ public class PrincipalDepartamentoController {
             nombreDepartamento.requestFocus();
             return;
         }
+        if (contrasena.isBlank() || repetirContrasenaDepartamento.getText().isBlank()) {
+            utils.mostrarMensaje(mensajeDepartamento, "Introduce la nueva contraseña y su confirmación.");
+            nuevaContrasenaDepartamento.requestFocus();
+            return;
+        }
         if (!contrasena.equals(repetirContrasenaDepartamento.getText())) {
             utils.mostrarMensaje(mensajeDepartamento, "Las contraseñas no coinciden.");
             return;
         }
-        if (!contrasena.isEmpty() && !contrasena.matches("^(?=.*[A-Z])(?=.*[0-9]).{8,}$")) {
+        if (!contrasena.matches("^(?=.*[A-Z])(?=.*[0-9]).{8,}$")) {
             utils.mostrarMensaje(mensajeDepartamento,
                     "La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.");
             nuevaContrasenaDepartamento.requestFocus();
             return;
         }
-        Departamento cambios = new Departamento(departamentoActual.getId(), nombre,
-                contrasena.isEmpty() ? null : contrasena);
+        Departamento cambios = new Departamento(departamentoActual.getId(), nombre, contrasena);
         try {
-            if (!new DepartamentoDAO().update(cambios)) {
+            DepartamentoDAO dao = new DepartamentoDAO();
+            if (dao.coincideContrasena(cambios.getId(), contrasena)) {
+                utils.mostrarMensaje(mensajeDepartamento, "La nueva contraseña debe ser distinta de la actual.");
+                return;
+            }
+            if (!dao.update(cambios)) {
                 utils.mostrarMensaje(mensajeDepartamento, "No se pudo actualizar el departamento.");
                 return;
             }
@@ -363,14 +375,14 @@ public class PrincipalDepartamentoController {
             repetirContrasenaDepartamento.clear();
             utils.mostrarMensaje(mensajeDepartamento, "Departamento actualizado correctamente.");
         } catch (SQLException e) {
-            utils.mostrarMensaje(mensajeDepartamento, e.getErrorCode() == 1062
+            utils.mostrarMensaje(mensajeDepartamento, (e.getErrorCode() == 1062 || "23505".equals(e.getSQLState()))
                     ? "Ya existe un departamento con ese nombre."
                     : "No se pudo actualizar el departamento. Vuelve a intentarlo.");
         }
     }
 
     /**
-     * Solicita confirmación, elimina el departamento y sus asignaciones y cierra su sesión.
+     * Elimina el departamento si todas sus asignaciones están aprobadas o no tiene ninguna.
      */
     @FXML
     private void eliminarDepartamento() {
@@ -381,7 +393,8 @@ public class PrincipalDepartamentoController {
         ButtonType eliminar = new ButtonType("Eliminar departamento", ButtonBar.ButtonData.OK_DONE);
         ButtonType cancelar = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
-                "Se eliminará el departamento y sus asignaciones. Las instancias de los usuarios se conservarán. "
+                "Solo se puede eliminar si no tiene instancias o todas sus asignaciones están APROBADAS. "
+                        + "Se borrarán sus asignaciones aprobadas y se conservarán las instancias. "
                         + "Esta acción no se puede deshacer y se cerrará la sesión.", eliminar, cancelar);
         confirmacion.initOwner(panelDepartamento.getScene().getWindow());
         confirmacion.setTitle("Eliminar departamento");
@@ -404,21 +417,23 @@ public class PrincipalDepartamentoController {
             utils.mostrarMensaje(mensajeDepartamento, "No se pudo preparar la pantalla de inicio. No se ha eliminado el departamento.");
             return;
         }
+        int id = departamentoActual.getId();
         try {
-            if (!new DepartamentoDAO().delete(departamentoActual.getId())) {
-                utils.mostrarMensaje(mensajeDepartamento, "No se pudo eliminar el departamento.");
+            if (!new DepartamentoDAO().delete(id)) {
+                utils.mostrarMensaje(mensajeDepartamento, "No se puede eliminar: tiene alguna instancia sin aprobar o el departamento ya no existe.");
                 return;
             }
+            panelDepartamento.getScene().setRoot(inicio);
+            departamentoActual = null;
+            instanciasDepartamento.clear();
+            limpiarFiltros();
+            nuevaContrasenaDepartamento.clear();
+            repetirContrasenaDepartamento.clear();
         } catch (SQLException e) {
-            utils.mostrarMensaje(mensajeDepartamento, "No se pudo eliminar el departamento. Vuelve a intentarlo.");
-            return;
+            utils.mostrarMensaje(mensajeDepartamento, e.getSQLState() != null && e.getSQLState().startsWith("23")
+                    ? "No se puede eliminar: existen asignaciones que impiden el borrado. Actualiza el listado e inténtalo de nuevo."
+                    : "No se pudo eliminar el departamento. Vuelve a intentarlo.");
         }
-        panelDepartamento.getScene().setRoot(inicio);
-        departamentoActual = null;
-        instanciasDepartamento.clear();
-        limpiarFiltros();
-        nuevaContrasenaDepartamento.clear();
-        repetirContrasenaDepartamento.clear();
     }
 
     /**

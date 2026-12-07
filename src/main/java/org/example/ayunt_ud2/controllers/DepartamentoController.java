@@ -129,24 +129,27 @@ public class DepartamentoController {
         }
         try {
             DepartamentoDAO departamentoDAO = new DepartamentoDAO();
-            List<Departamento> departamentos = departamentoDAO.getAll();
-
-            if (!verificarFormulario(nombreIntroducido, passwordIntroducida, departamentos)) {
-                return;
+            for (Departamento existente : departamentoDAO.getAll()) {
+                if (nombreIntroducido.equalsIgnoreCase(existente.getNombre())) {
+                    throw new SQLException("Ya existe ese departamento.", "23000");
+                }
             }
-
-            Departamento departamentoNuevo = new Departamento(1, nombreIntroducido, passwordIntroducida);
-
+            Departamento departamentoNuevo = new Departamento(nombreIntroducido, passwordIntroducida);
             if (!departamentoDAO.save(departamentoNuevo)) {
-                utils.mostrarMensaje(mensaje, "No se pudo completar el registro.");
-                return;
+                throw new SQLException("No se pudo completar el registro.");
             }
-            abrirPrincipal(departamentoNuevo);
+            try {
+                abrirPrincipal(departamentoNuevo);
+            } catch (IOException e) {
+                e.printStackTrace();
+                contrasena.clear();
+                utils.mostrarMensaje(mensaje, "El departamento se registró, pero no se pudo abrir su área. Inicia sesión para acceder.");
+            }
         } catch (SQLException e) {
             e.printStackTrace();
-            utils.mostrarMensaje(mensaje, "No se pudo completar el registro. Comprueba la conexión con la base de datos.");
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+            utils.mostrarMensaje(mensaje, e.getSQLState() != null
+                    && e.getSQLState().startsWith("23") ? "Ya existe ese departamento."
+                    : "No se pudo completar el registro. Comprueba la conexión con la base de datos.");
         }
     }
 
@@ -156,26 +159,25 @@ public class DepartamentoController {
     private void iniciarSesion() {
         String nombreIntroducido = nombre.getText().trim();
         String passwordIntroducida = contrasena.getText();
-        DepartamentoDAO departamentoDA0 = new DepartamentoDAO();
+        if (!verificarFormulario(nombreIntroducido, passwordIntroducida, List.of())) return;
         try {
-            List<Departamento> departamentos = departamentoDA0.getAll();
-            if (!verificarFormulario(nombreIntroducido, passwordIntroducida, departamentos)) {
-                return;
-            }
-            for (Departamento departamento : departamentos) {
+            for (Departamento departamento : new DepartamentoDAO().getAll()) {
                 boolean nombreCoincide = nombreIntroducido.equalsIgnoreCase(departamento.getNombre());
 
                 if (nombreCoincide && ContrasenaHash.verificar(passwordIntroducida, departamento.getContrasena())) {
-                    abrirPrincipal(departamento);
+                    try {
+                        abrirPrincipal(departamento);
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                        utils.mostrarMensaje(mensaje, "No se pudo abrir el área del departamento. Inténtalo de nuevo.");
+                    }
                     return;
                 }
             }
-            utils.mostrarMensaje(mensaje, "Correo o contraseña incorrectos.");
-
-        } catch (IOException | SQLException e) {
+            utils.mostrarMensaje(mensaje, "Nombre del departamento o contraseña incorrectos.");
+        } catch (SQLException e) {
             e.printStackTrace();
             utils.mostrarMensaje(mensaje, "Estamos teniendo problemas tecnicos. Prueba dentro de unos minutos");
-            System.out.println("No se pudo abrir tu área personal. Inténtalo de nuevo.");
         }
     }
 
@@ -201,6 +203,11 @@ public class DepartamentoController {
      * @return true si los datos son válidos; false si alguna validación falla
      */
     private boolean verificarFormulario(String nombreTexto, String passwordTexto, List<Departamento> departamentos) {
+        if (nombreTexto.length() > 100) {
+            utils.mostrarMensaje(mensaje, "El nombre del departamento admite hasta 100 caracteres.");
+            nombre.requestFocus();
+            return false;
+        }
         if (nombreTexto.isBlank()) {
             utils.mostrarMensaje(mensaje, "Introduce tu nombre de departamento");
             nombre.requestFocus();
