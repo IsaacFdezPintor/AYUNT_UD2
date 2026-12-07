@@ -80,18 +80,6 @@ public class InstanciaDAO {
      * @throws SQLException si falla el acceso o la operación en la base de datos
      */
     public boolean save(Instancia instancia) throws SQLException {
-        return guardar(instancia, null);
-    }
-
-    /** Guarda la solicitud y todas sus asignaciones en una única transacción. */
-    public boolean saveConDepartamentos(Instancia instancia, List<Departamento> departamentos) throws SQLException {
-        if (departamentos == null || departamentos.isEmpty()) {
-            return false;
-        }
-        return guardar(instancia, departamentos);
-    }
-
-    private boolean guardar(Instancia instancia, List<Departamento> departamentos) throws SQLException {
         try (Connection conn = ConnectionBD.getConnection()) {
             if (conn == null) {
                 return false;
@@ -115,9 +103,6 @@ public class InstanciaDAO {
                         throw new SQLException("No se obtuvo el número de registro.");
                     }
                     instancia.setNumero_registro(claves.getInt(1));
-                }
-                if (departamentos != null) {
-                    new GestionaDAO().asignarDepartamentos(conn, instancia, departamentos);
                 }
                 conn.commit();
                 return true;

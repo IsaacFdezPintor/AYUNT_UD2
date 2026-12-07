@@ -89,8 +89,14 @@ public class GestionaDAO {
                 return false;
             }
             conn.setAutoCommit(false);
-            try {
-                asignarDepartamentos(conn, instancia, departamentos);
+            try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT_ASIGNACION)) {
+                ps.setInt(2, instancia.getNumero_registro());
+                for (Departamento departamento : departamentos) {
+                    ps.setInt(1, departamento.getId());
+                    if (ps.executeUpdate() != 1) {
+                        throw new SQLException("No se pudo guardar la asignación.");
+                    }
+                }
                 conn.commit();
             } catch (SQLException | RuntimeException e) {
                 try {
@@ -102,17 +108,6 @@ public class GestionaDAO {
             }
         }
         return true;
-    }
-
-    /** Inserta todas las asignaciones usando la transacción del llamador. */
-    void asignarDepartamentos(Connection conn, Instancia instancia, List<Departamento> departamentos) throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT_ASIGNACION)) {
-            ps.setInt(2, instancia.getNumero_registro());
-            for (Departamento departamento : departamentos) {
-                ps.setInt(1, departamento.getId());
-                if (ps.executeUpdate() != 1) throw new SQLException("No se pudo guardar la asignación.");
-            }
-        }
     }
 
     /**
