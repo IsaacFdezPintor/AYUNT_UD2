@@ -16,7 +16,6 @@
 
 
 <?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.ScrollPane?>
 <BorderPane fx:id="pantalla" prefHeight="640" prefWidth="1000" stylesheets="@style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.ayunt_ud2.controllers.PrincipalUsuarioController">
 
     <!-- ================= ZONA SUPERIOR (CABECERA) ================= -->
@@ -69,9 +68,7 @@
 
                 <!-- SUBVISTA 1: Formulario para crear una nueva instancia (Oculta por defecto) -->
                 <!-- visible="false" la oculta visualmente; managed="false" evita que ocupe espacio en el layout -->
-                <VBox fx:id="panelNueva" managed="false" visible="false">
-                    <ScrollPane fitToWidth="true" styleClass="detalleDesplazamiento" VBox.vgrow="ALWAYS">
-                    <VBox spacing="10" styleClass="tarjetaUsuario">
+                <VBox fx:id="panelNueva" managed="false" spacing="10" styleClass="tarjeta, tarjetaInterior" visible="false">
                     <Label styleClass="tituloTarjeta" text="Datos de la solicitud" />
                     <Label styleClass="textoTarjeta" text="Los campos marcados con * son obligatorios." wrapText="true" />
 
@@ -85,23 +82,21 @@
                     <!-- Desplegable (ChoiceBox) que se rellenará desde el controlador -->
                     <Label styleClass="etiquetaCampo" text="Departamentos *" />
 
-                    <VBox fx:id="departamentosContainer" spacing="8" styleClass="seleccionDepartamentos" />
+                    <VBox fx:id="departamentosContainer" spacing="8" />
 
                     <!-- Etiqueta oculta destinada a mostrar mensajes de validación o error al usuario -->
                     <Label fx:id="mensajeInstancia" managed="false" styleClass="mensajeAcceso" visible="false" wrapText="true" />
 
                     <!-- Botonera de acción del formulario -->
                     <HBox alignment="CENTER_LEFT" spacing="12">
-                        <Button fx:id="sesion" styleClass="botonPrimario" onAction="#crearInstancia" text="Crear instancia" />
+                        <Button fx:id="sesion" styleClass="botonPrincipal" onAction="#crearInstancia" text="Crear instancia" />
                     </HBox>
-                    </VBox>
-                    </ScrollPane>
                 </VBox>
 
                 <!-- SUBVISTA 2: Listado/seguimiento de instancias (Visible por defecto al entrar) -->
                 <VBox fx:id="panelInstancias"
                       spacing="14"
-                      styleClass="tarjetaUsuario">
+                      styleClass="tarjeta, tarjetaInterior">
 
                     <Label styleClass="tituloTarjeta"
                            text="Mis solicitudes"
@@ -111,30 +106,26 @@
                            visible="false" managed="false" />
                     <Label fx:id="errorListado" styleClass="mensajeAcceso" wrapText="true"
                            visible="false" managed="false" />
-                    <Label fx:id="numeroSolicitudes" styleClass="resumenListado" wrapText="true" />
+                    <Label fx:id="numeroSolicitudes" styleClass="textoTarjeta" wrapText="true" />
 
 
-                    <HBox alignment="BOTTOM_LEFT" spacing="10">
-                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
                         <Label text="Filtrar por departamento:" styleClass="etiquetaCampo" />
 
                         <ComboBox fx:id="filtroDepartamento"
-                                  maxWidth="Infinity" styleClass="campoAcceso"
+                                  prefWidth="250"
                                   promptText="Todos los departamentos" />
-                        </VBox>
 
                     </HBox>
 
-                    <HBox alignment="BOTTOM_LEFT" spacing="10">
-                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
                         <Label text="Filtrar por estado:" styleClass="etiquetaCampo" />
 
                         <ComboBox fx:id="filtroEstado"
-                                  maxWidth="Infinity" styleClass="campoAcceso"
+                                  prefWidth="250"
                                   promptText="Todos los estados" />
-                        </VBox>
 
-                        <Button minWidth="-Infinity" text="Mostrar todas" styleClass="botonSecundario"
+                        <Button text="Mostrar todas" styleClass="botonSecundario"
                                 onAction="#mostrarTodasInstancias" />
                     </HBox>
 
@@ -152,14 +143,14 @@
                         </columns>
                     </TableView>
 
-                    <VBox fx:id="panelDetalle" spacing="8" visible="false" managed="false" styleClass="seguimientoDepartamento">
+                    <VBox fx:id="panelDetalle" spacing="8" visible="false" managed="false">
                         <Label text="Detalle de la instancia" styleClass="tituloTarjeta" />
                         <TextArea fx:id="textoDetalle" editable="false" wrapText="true"
-                                  prefRowCount="5" minHeight="100" styleClass="campoAcceso" />
+                                  prefRowCount="10" minHeight="180" />
                         <HBox spacing="10">
                             <Button text="Cerrar detalles" styleClass="botonSecundario"
                                     onAction="#cerrarDetalleInstancia" />
-                            <Button text="Eliminar instancia" styleClass="botonEliminar"
+                            <Button text="Eliminar instancia" styleClass="botonSecundario"
                                     onAction="#eliminarInstanciaSeleccionada" />
                         </HBox>
                     </VBox>
@@ -169,9 +160,8 @@
                 <VBox fx:id="panelPerfil"
                       managed="false"
                       spacing="14"
+                      styleClass="tarjeta, tarjetaInterior"
                       visible="false">
-                    <ScrollPane fitToWidth="true" styleClass="detalleDesplazamiento" VBox.vgrow="ALWAYS">
-                    <VBox spacing="14" styleClass="tarjetaUsuario">
 
                     <Label styleClass="tituloTarjeta" text="Datos personales" />
 
@@ -191,10 +181,10 @@
                            text="Documento del usuario"
                            wrapText="true" />
 
-                    <Button text="Actualizar perfil" styleClass="botonPrimario"
+                    <Button text="Actualizar perfil" styleClass="botonPrincipal"
                             onAction="#actualizarPerfil" />
 
-                    <Button text="Borrar perfil" styleClass="botonEliminar"
+                    <Button text="Borrar perfil" styleClass="botonPeligro"
                             onAction="#eliminarPerfil" />
 
                     <Label fx:id="mensajePerfil"
@@ -202,8 +192,6 @@
                            styleClass="mensajeAcceso"
                            visible="false"
                            wrapText="true" />
-                    </VBox>
-                    </ScrollPane>
                 </VBox>
 
             </StackPane>

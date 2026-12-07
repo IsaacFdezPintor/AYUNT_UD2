@@ -16,26 +16,26 @@ import java.util.ArrayList;
  */
 public class GestionaDAO {
     private static final String SQL_SELECT_POR_DEPARTAMENTO = "SELECT i.*, g.* "
-                                                                + "FROM Gestiona g INNER JOIN Instancia i "
-                                                                + "ON i.numero_registro = g.numero_registro "
-                                                                + "WHERE g.id_departamento = ? "
-                                                                + "ORDER BY i.fecha_presentacion DESC, i.numero_registro DESC";
+            + "FROM Gestiona g INNER JOIN Instancia i "
+            + "ON i.numero_registro = g.numero_registro "
+            + "WHERE g.id_departamento = ? "
+            + "ORDER BY i.fecha_presentacion DESC, i.numero_registro DESC";
 
-    private static final String SQL_GET_POR_NUMERO_REGISTRO = """
-            SELECT g.id_departamento, d.nombre AS nombre_departamento, g.estado, g.observacion
-            FROM Gestiona g
-            INNER JOIN Departamento d ON d.id = g.id_departamento
-            WHERE g.numero_registro = ?
-            ORDER BY g.id_departamento
-            """;
+    private static final String SQL_GET_POR_NUMERO_REGISTRO = "SELECT g.*, d.* "
+            + "FROM Gestiona g "
+            + "INNER JOIN Departamento d ON d.id = g.id_departamento "
+            + "WHERE g.numero_registro = ? "
+            + "ORDER BY g.id_departamento";
 
     private static final String SQL_INSERT_ASIGNACION = "INSERT INTO Gestiona (id_departamento, numero_registro) VALUES (?, ?)";
 
     private static final String SQL_UPDATE_ESTADO = "UPDATE Gestiona SET estado = ?, observacion = ?, fecha_aprobacion = ? "
             + "WHERE id_departamento = ? AND numero_registro = ?";
+    private static final String SQL_DELETE_ASIGNACIONES = "DELETE FROM Gestiona WHERE numero_registro = ?";
 
     /**
      * Consulta las asignaciones del departamento con dos JOIN: Gestiona, Instancia y Usuario; ordena por fecha y registro descendentes.
+     *
      * @param departamento departamento al que se aplica la operación
      * @return registros encontrados; una lista vacía si no hay resultados
      * @throws SQLException si falla el acceso o la operación en la base de datos
@@ -75,7 +75,8 @@ public class GestionaDAO {
 
     /**
      * Guarda todas las asignaciones de una solicitud en una transacción; si alguna falla, deshace las anteriores.
-     * @param instancia solicitud sobre la que se realiza la operación
+     *
+     * @param instancia     solicitud sobre la que se realiza la operación
      * @param departamentos departamentos a los que se asignará la solicitud; no debe ser una lista vacía
      * @return true si se guardan todas las asignaciones; false si la lista está vacía o no se completa la inserción
      * @throws SQLException si falla el acceso o la operación en la base de datos
@@ -101,6 +102,7 @@ public class GestionaDAO {
 
     /**
      * Consulta los departamentos y los datos de gestión asociados al registro de la solicitud.
+     *
      * @param instancia solicitud sobre la que se realiza la operación
      * @return registros encontrados; una lista vacía si no hay resultados
      * @throws SQLException si falla el acceso o la operación en la base de datos
@@ -116,8 +118,8 @@ public class GestionaDAO {
                 while (rs.next()) {
                     Departamento departamento = new Departamento(
                             rs.getInt("id_departamento"),
-                            rs.getString("nombre_departamento"),
-                            null
+                            rs.getString("nombre"),
+                            rs.getString("contrasena_hash")
                     );
 
                     resultado.add(new Gestiona(instancia, departamento, rs.getString("estado"), rs.getString("observacion")));
@@ -129,54 +131,9 @@ public class GestionaDAO {
     }
 
 
-
-    /**
-     * Consulta las asignaciones que tienen el estado indicado.
-     * @param estado estado que deben tener las asignaciones
-     * @return asignaciones encontradas; una lista vacía si no hay coincidencias
-     * @throws SQLException si falla la consulta a la base de datos
-     */
-    public List<Gestiona> getPorEstado(Estado estado) throws SQLException {
-        List<Gestiona> resultado = new ArrayList<>();
-        try (Connection conn = ConnectionBD.getConnection()) {
-            if (conn == null) {
-                return resultado;
-            }
-            try (PreparedStatement ps = conn.prepareStatement(SQL_SELECT_POR_DEPARTAMENTO)) {
-                ps.setString(1, estado.getName());
-                try (ResultSet rs = ps.executeQuery()) {
-                    Usuario usuario = new Usuario(
-                            rs.getString("dni_usuario"),
-                            null,
-                            null,
-                            null);
-
-                    Instancia instancia = new Instancia(
-                            rs.getInt("numero_registro"),
-                            rs.getDate("fecha_presentacion").toLocalDate(),
-                            rs.getString("asunto"),
-                            rs.getString("contenido"), usuario);
-
-                    Departamento departamento = new Departamento(
-                            rs.getInt("id_departameto"),
-                            null,
-                            null
-                    );
-
-                    Gestiona gestion = new Gestiona(instancia, departamento,
-                            rs.getString("estado"),
-                            rs.getString("observacion"));
-                            rs.getDate("fecha_aprobacion");
-
-                    resultado.add(gestion);
-                    }
-                }
-            }
-        return resultado;
-    }
-
     /**
      * Guarda el estado, la observación y la fecha de aprobación de la asignación indicada.
+     *
      * @param gestion asignación con el estado, la observación y la fecha que se guardarán
      * @return true si se actualiza la asignación indicada; false si no existe una fila coincidente
      * @throws SQLException si falla el acceso o la operación en la base de datos
@@ -195,5 +152,28 @@ public class GestionaDAO {
             ps.setInt(5, gestion.getInstancia().getNumero_registro());
             return ps.executeUpdate() > 0;
         }
+    }
+
+    /**
+     * Elimina la Asignación
+     *
+     * @param instancia solicitud sobre la que se realiza la operación
+     * @return true si la operación se completa; false si no se realiza
+     * @throws SQLException si falla el acceso o la operación en la base de datos
+     */
+    public boolean eliminarAsignacion(Instancia instancia) throws SQLException {
+        Connection conn = ConnectionBD.getConnection();
+        if (conn == null) {
+            return false;
+        }
+
+            try (PreparedStatement ps = conn.prepareStatement(SQL_DELETE_ASIGNACIONES)) {
+                ps.setInt(1, instancia.getNumero_registro());
+
+                if (ps.executeUpdate() == 0) {
+                    return false;
+                }
+            }
+        return true;
     }
 }

@@ -22,7 +22,7 @@ public class UsuarioDAO {
     private ContrasenaHash PasswordUtil;
 
     /**
-     * Consulta los usuarios registrados y sus datos de acceso; cierra la conexión al terminar.
+     * Consulta los usuarios registrados y sus datos de acceso
      * @return registros encontrados; una lista vacía si no hay resultados
      * @throws SQLException si falla el acceso o la operación en la base de datos
      */

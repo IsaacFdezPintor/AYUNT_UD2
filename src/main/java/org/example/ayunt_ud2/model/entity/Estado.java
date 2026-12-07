@@ -11,7 +11,7 @@ public enum Estado {
 
     /**
      * Devuelve el nombre textual del estado.
-     * @return nombre del estado tal como se almacena en la columna SQL estado
+     * @return nombre del estado
      */
     public String getName() {
         return name();

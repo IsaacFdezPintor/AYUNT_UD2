@@ -7,7 +7,7 @@ import javafx.application.Application;
  */
 public class Launcher {
     /**
-     * Ejecuta el punto de entrada de la aplicación o de la prueba manual del DAO.
+     * Ejecuta el punto de entrada de la aplicación
      * @param args argumentos de la línea de comandos
      */
     public static void main(String[] args) {

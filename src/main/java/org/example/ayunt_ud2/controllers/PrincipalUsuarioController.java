@@ -176,7 +176,7 @@ public class PrincipalUsuarioController {
     /**
      * Carga las solicitudes del usuario autenticado combinando los filtros de departamento y estado.
      */
-    private void cargarInstanciasUsuario() {
+    private void  cargarInstanciasUsuario() {
         cerrarDetalleInstancia();
 
         try {
@@ -186,7 +186,7 @@ public class PrincipalUsuarioController {
 
             List<Instancia> instancias;
             if (estado != null) {
-                instancias = instanciaDAO.getPorDniUsuarioYEstado(usuarioActual, estado, departamento);
+                instancias = instanciaDAO.getPorDniUsuarioYEstado(usuarioActual, estado);
             } else if (departamento != null) {
                 instancias = instanciaDAO.getPorDniUsuarioYDepartamento(usuarioActual, departamento);
             } else {
@@ -536,40 +536,21 @@ public class PrincipalUsuarioController {
      * Solicita la eliminación de la instancia seleccionada, si existe.
      */
     @FXML
-    private void eliminarInstanciaSeleccionada() {
-        Instancia instancia = tablaInstancias.getSelectionModel().getSelectedItem();
-        if (instancia != null) {
-            confirmarEliminacionInstancia(instancia);
-        }
-    }
-
-    /**
-     * Pide confirmación y elimina la solicitud y sus asignaciones, actualizando el listado.
-     * @param instancia solicitud sobre la que se realiza la operación
-     */
-    private void confirmarEliminacionInstancia(Instancia instancia) {
-        ButtonType eliminar = new ButtonType("Eliminar");
-        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
-                "Se eliminará la instancia y su seguimiento por los departamentos.",
-                ButtonType.CANCEL, eliminar);
-        confirmacion.setTitle("Eliminar instancia");
-        confirmacion.setHeaderText("¿Eliminar la instancia " + instancia.getNumero_registro() + "?");
-        if (confirmacion.showAndWait().filter(eliminar::equals).isEmpty()) {
-            return;
-        }
-
-        confirmacionInstancia.setVisible(false);
-        confirmacionInstancia.setManaged(false);
-        try {
-            if (new InstanciaDAO().eliminar(instancia)) {
-                cargarInstanciasUsuario();
-                utils.mostrarMensaje(confirmacionInstancia, "Instancia eliminada correctamente.");
+    private void eliminarInstanciaSeleccionada() throws SQLException {
+        InstanciaDAO instanciaDAO = new InstanciaDAO();
+        GestionaDAO gestionaDAO = new GestionaDAO();
+        Instancia instanciaSeleccionada = tablaInstancias.getSelectionModel().getSelectedItem();
+        if (instanciaSeleccionada != null) {
+            if (!gestionaDAO.eliminarAsignacion(instanciaSeleccionada)) {
+                utils.mostrarMensaje(mensajeInstancia, "No se pudo eliminar");
                 return;
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
+            if (!instanciaDAO.eliminar(instanciaSeleccionada)) {
+                utils.mostrarMensaje(mensajeInstancia, "No se pudo eliminar la instancia.");
+                return;
+            }
+            cargarInstanciasUsuario();
         }
-        utils.mostrarMensaje(errorListado, "No se pudo eliminar la instancia.");
     }
 
     /**
@@ -579,7 +560,6 @@ public class PrincipalUsuarioController {
     @FXML
     private void eliminarPerfil(ActionEvent evento) {
         UsuarioDAO usuarioDAO = new UsuarioDAO();
-
         try {
             if (usuarioDAO.eliminar(usuarioActual)) {
                 cerrarSesion(evento);

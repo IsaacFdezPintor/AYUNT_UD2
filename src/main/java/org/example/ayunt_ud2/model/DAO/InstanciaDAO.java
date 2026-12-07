@@ -15,7 +15,7 @@ import java.util.List;
  */
 public class InstanciaDAO {
     private static final String SQL_GET_ALL = "SELECT * FROM Instancia";
-    private static final String SQL_INSERT = "INSERT INTO Instancia (fecha_presentacion,asunto,contenido,dni_usuario) VALUES (?, ?, ? , ? )";
+        private static final String SQL_INSERT = "INSERT INTO Instancia (fecha_presentacion,asunto,contenido,dni_usuario) VALUES (?, ?, ? , ? )";
     private static final String SQL_GET_POR_DNI_USUARIO = "SELECT numero_registro, fecha_presentacion, asunto, contenido, dni_usuario " +
                                                             "FROM Instancia " +
                                                             "WHERE dni_usuario = ? " +
@@ -27,17 +27,13 @@ public class InstanciaDAO {
                                                                     "ON i.numero_registro = g.numero_registro " +
                                                                     "WHERE i.dni_usuario = ? AND g.id_departamento = ? " +
                                                                     "ORDER BY i.fecha_presentacion DESC";
-    private static final String SQL_DELETE_ASIGNACIONES = "DELETE FROM Gestiona WHERE numero_registro = ?";
 
     private static final String SQL_DELETE = "DELETE FROM Instancia WHERE numero_registro = ?";
 
-    private static final String SQL_GET_POR_DNI_Y_ESTADO = """
-            SELECT DISTINCT i.*
-            FROM Instancia i
-            INNER JOIN Gestiona g ON i.numero_registro = g.numero_registro
-            WHERE i.dni_usuario = ? AND g.estado = ?
-            """;
-
+    private static final String SQL_GET_POR_DNI_Y_ESTADO = "SELECT DISTINCT i.* "
+                                                                + "FROM Instancia i "
+                                                                + "INNER JOIN Gestiona g ON i.numero_registro = g.numero_registro "
+                                                                + "WHERE i.dni_usuario = ? AND g.estado = ?;";
     /**
      * Consulta todos los registros de la tabla gestionada por este DAO.
      * @return registros encontrados; una lista vacía si no hay resultados
@@ -198,7 +194,7 @@ public class InstanciaDAO {
     }
 
     /**
-     * Elimina la solicitud y sus asignaciones de Gestiona en una transacción; deshace ambos borrados si alguno falla.
+     * Elimina la instancia
      * @param instancia solicitud sobre la que se realiza la operación
      * @return true si la operación se completa; false si no se realiza
      * @throws SQLException si falla el acceso o la operación en la base de datos
@@ -209,46 +205,26 @@ public class InstanciaDAO {
                 return false;
             }
 
-            conn.setAutoCommit(false);
-            try (PreparedStatement asignaciones = conn.prepareStatement(SQL_DELETE_ASIGNACIONES);
-                 PreparedStatement registro = conn.prepareStatement(SQL_DELETE)) {
-                int numeroRegistro = instancia.getNumero_registro();
-                asignaciones.setInt(1, numeroRegistro);
-                asignaciones.executeUpdate();
-                registro.setInt(1, numeroRegistro);
-                if (registro.executeUpdate() == 0) {
-                    conn.rollback();
+            try (PreparedStatement ps = conn.prepareStatement(SQL_DELETE)) {
+                ps.setInt(1, instancia.getNumero_registro());
+
+                if (ps.executeUpdate() == 0) {
                     return false;
                 }
-                conn.commit();
                 return true;
-            } catch (SQLException e) {
-                conn.rollback();
-                throw e;
             }
         }
     }
 
-    /**
-     * Consulta las solicitudes del usuario que tienen el estado indicado.
-     * @param usuario usuario cuyos datos se utilizan en la operación
-     * @param estado estado por el que se filtra; null permite consultar sin restringir el estado
-     * @return registros encontrados; una lista vacía si no hay resultados
-     * @throws SQLException si falla el acceso o la operación en la base de datos
-     */
-    public List<Instancia> getporDNIUsuarioyEstado(Usuario usuario, Estado estado) throws SQLException {
-        return getPorDniUsuarioYEstado(usuario, estado, null);
-    }
 
     /**
      * Consulta solicitudes por usuario y estado, limitándolas al departamento si se indica.
      * @param usuario usuario cuyos datos se utilizan en la operación
      * @param estado estado por el que se filtra; null permite consultar sin restringir el estado
-     * @param departamento departamento al que se limita la consulta; null incluye todos los departamentos del usuario
      * @return registros encontrados; una lista vacía si no hay resultados
      * @throws SQLException si falla el acceso o la operación en la base de datos
      */
-    public List<Instancia> getPorDniUsuarioYEstado(Usuario usuario, Estado estado, Departamento departamento)
+    public List<Instancia> getPorDniUsuarioYEstado(Usuario usuario, Estado estado)
             throws SQLException {
 
         List<Instancia> resultado = new ArrayList<>();
@@ -262,9 +238,6 @@ public class InstanciaDAO {
 
                 ps.setString(1, usuario.getDNI());
                 ps.setString(2, estado.name());
-                if (departamento != null) {
-                    ps.setInt(3, departamento.getId());
-                }
 
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {

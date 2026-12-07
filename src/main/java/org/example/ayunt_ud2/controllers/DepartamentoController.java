@@ -141,10 +141,12 @@ public class DepartamentoController {
                 utils.mostrarMensaje(mensaje, "No se pudo completar el registro.");
                 return;
             }
-            utils.mostrarMensaje(mensaje, "Departamento registrado correctamente.");
+            abrirPrincipal(departamentoNuevo);
         } catch (SQLException e) {
             e.printStackTrace();
             utils.mostrarMensaje(mensaje, "No se pudo completar el registro. Comprueba la conexión con la base de datos.");
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 
