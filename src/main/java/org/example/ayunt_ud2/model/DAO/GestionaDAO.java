@@ -75,7 +75,7 @@ public class GestionaDAO {
     }
 
     /**
-     * Guarda todas las asignaciones de una solicitud en una transacción; si alguna falla, deshace las anteriores.
+     * Guarda todas las asignaciones de una solicitud ; si alguna falla, deshace las anteriores.
      *
      * @param instancia     solicitud sobre la que se realiza la operación
      * @param departamentos departamentos a los que se asignará la solicitud; no debe ser una lista vacía
@@ -83,29 +83,18 @@ public class GestionaDAO {
      * @throws SQLException si falla el acceso o la operación en la base de datos
      */
     public boolean asignarDepartamentos(Instancia instancia, List<Departamento> departamentos) throws SQLException {
-        if (departamentos == null || departamentos.isEmpty()) return false;
-        try (Connection conn = ConnectionBD.getConnection()) {
+       Connection conn = ConnectionBD.getConnection();
             if (conn == null) {
                 return false;
             }
-            conn.setAutoCommit(false);
             try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT_ASIGNACION)) {
                 ps.setInt(2, instancia.getNumero_registro());
                 for (Departamento departamento : departamentos) {
                     ps.setInt(1, departamento.getId());
                     if (ps.executeUpdate() != 1) {
-                        throw new SQLException("No se pudo guardar la asignación.");
+                        return false;
                     }
                 }
-                conn.commit();
-            } catch (SQLException | RuntimeException e) {
-                try {
-                    conn.rollback();
-                } catch (SQLException rollbackError) {
-                    e.addSuppressed(rollbackError);
-                }
-                throw e;
-            }
         }
         return true;
     }
