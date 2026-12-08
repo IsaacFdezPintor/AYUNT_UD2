@@ -80,13 +80,11 @@ public class InstanciaDAO {
      * @throws SQLException si falla el acceso o la operación en la base de datos
      */
     public boolean save(Instancia instancia) throws SQLException {
-        try (Connection conn = ConnectionBD.getConnection()) {
+       Connection conn = ConnectionBD.getConnection();
             if (conn == null) {
                 return false;
             }
 
-            conn.setAutoCommit(false);
-            int registroAnterior = instancia.getNumero_registro();
             try (PreparedStatement ps = conn.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
                 ps.setDate(1, Date.valueOf(instancia.getF_Presentada()));
                 ps.setString(2, instancia.getAsunto());
@@ -94,7 +92,6 @@ public class InstanciaDAO {
                 ps.setString(4, instancia.getUsuario().getDNI());
 
                 if (ps.executeUpdate() != 1) {
-                    conn.rollback();
                     return false;
                 }
 
@@ -104,17 +101,7 @@ public class InstanciaDAO {
                     }
                     instancia.setNumero_registro(claves.getInt(1));
                 }
-                conn.commit();
                 return true;
-            } catch (SQLException | RuntimeException e) {
-                instancia.setNumero_registro(registroAnterior);
-                try {
-                    conn.rollback();
-                } catch (SQLException rollbackError) {
-                    e.addSuppressed(rollbackError);
-                }
-                throw e;
-            }
         }
     }
 

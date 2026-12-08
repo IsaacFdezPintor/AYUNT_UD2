@@ -222,12 +222,11 @@ public class PrincipalUsuarioController {
     private void crearInstancia() {
         String asuntoIntroducido = asunto.getText().trim();
         String contenidoIntroducido = contenido.getText().trim();
-        List<Departamento> departamentosSeleccionados =
-                obtenerDepartamentosSeleccionados();
+        List<Departamento> departamentosSeleccionados = obtenerDepartamentosSeleccionados();
         GestionaDAO gestionaDAO = new GestionaDAO();
+        InstanciaDAO instanciaDAO = new InstanciaDAO();
 
         try {
-            InstanciaDAO instanciaDAO = new InstanciaDAO();
             List<Instancia> instancias = instanciaDAO.getAll();
 
             if (!validarFormulario(asuntoIntroducido, contenidoIntroducido, instancias, departamentosSeleccionados)) {
