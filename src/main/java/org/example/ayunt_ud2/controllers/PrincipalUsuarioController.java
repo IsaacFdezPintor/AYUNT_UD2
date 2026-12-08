@@ -382,14 +382,6 @@ public class PrincipalUsuarioController {
     @FXML
     private void actualizarPerfil() throws SQLException {
         UsuarioDAO usuarioDAO = new UsuarioDAO();
-        if (usuarioActual == null) {
-            utils.mostrarMensaje(
-                    mensajePerfil,
-                    "No se ha identificado al usuario."
-            );
-            return;
-        }
-
         String nombreNuevo = campoNombrePerfil.getText().trim();
         String correoNuevo = campoCorreoPerfil.getText().trim();
 
@@ -402,9 +394,7 @@ public class PrincipalUsuarioController {
         }
 
         for (Usuario usuario : usuarioDAO.getAll()) {
-            boolean esOtroUsuario = !usuarioActual.getDNI().equalsIgnoreCase(usuario.getDNI());
-
-            if (esOtroUsuario && correoNuevo.equalsIgnoreCase(usuario.getEmail())) {
+            if (correoNuevo.equalsIgnoreCase(usuario.getEmail())) {
                 utils.mostrarMensaje(mensajePerfil, "Ese correo ya está en uso.");
                 campoCorreoPerfil.requestFocus();
                 return;
